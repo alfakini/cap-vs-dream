@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<!-- Built on the Academic Project Page Template (https://github.com/eliahuhorwitz/Academic-project-page-template),
+     which was adopted from the Nerfies page. CC BY-SA 4.0. Keep the credit in the footer.
+     Text between build comments is generated: change paper/web/build.py, not the page. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Code as Policies Versus a World Action Model</title>
+  <meta name="description" content="A paired comparison of Code as Policies and Dream-1 on six simulated pick-and-place tasks, with every trial's video, the full system prompt and the generated programs.">
+  <link rel="canonical" href="https://alanfachini.com/cap-vs-dream/">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://alanfachini.com/cap-vs-dream/">
+  <meta property="og:title" content="Code as Policies Versus a World Action Model: A Paired Comparison on Simulated Pick-and-Place">
+  <meta property="og:description" content="A paired comparison of Code as Policies and Dream-1 on six simulated pick-and-place tasks, with every trial's video, the full system prompt and the generated programs.">
+  <meta property="og:image" content="https://alanfachini.com/cap-vs-dream/static/images/teaser.webp">
+  <meta name="citation_title" content="Code as Policies Versus a World Action Model: A Paired Comparison on Simulated Pick-and-Place">
+  <meta name="citation_author" content="Alan R. Fachini">
+  <meta name="citation_author" content="Douglas Wildgrube Bertol">
+  <meta name="citation_author" content="João Pedro Girardi">
+  <meta name="citation_publication_date" content="2026">
+  <meta name="citation_pdf_url" content="https://alanfachini.com/cap-vs-dream/static/pdfs/paper.pdf">
+  <meta name="theme-color" content="#1e293b">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='10' cy='16' r='8' fill='%232a78d6'/%3E%3Cpath d='M23 7l9 9-9 9-9-9z' fill='%231baf7a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+  <link rel="stylesheet" href="static/css/page.css">
+  <script defer src="static/js/trials.js"></script>
+  <script defer src="static/js/page.js"></script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H6zM14 2v5h5M9 13h7M9 17h7"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></symbol>
+  <symbol id="i-quote" viewBox="0 0 24 24"><path d="M10 7H4v6h4c0 3-1 4-3 5M20 7h-6v6h4c0 3-1 4-3 5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h11v12H9zM5 15H4V3h11v2"/></symbol>
+</svg>
+
+<button class="scroll-to-top" aria-label="Back to the top"><svg class="ico"><use href="#i-up"/></svg></button>
+
+<nav class="more-works-container" aria-label="Contents">
+  <button class="more-works-btn" aria-expanded="false" aria-controls="contents">Contents <svg class="ico dropdown-arrow"><use href="#i-down"/></svg></button>
+  <div class="more-works-dropdown" id="contents">
+    <ol>
+      <li><a href="#abstract">Abstract</a></li>
+      <li><a href="#trials">All 120 trials</a></li>
+      <li><a href="#tasks">Tasks and station</a></li>
+      <li><a href="#policies">The two policies</a></li>
+      <li><a href="#prompt">System prompt</a></li>
+      <li><a href="#programs">Generated programs</a></li>
+      <li><a href="#perception">From a name to a grasp</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#failures">Why trials failed</a></li>
+      <li><a href="#tuning">What was tuned</a></li>
+      <li><a href="#limits">Limitations</a></li>
+      <li><a href="#questions">Questions</a></li>
+      <li><a href="#related">Related work</a></li>
+      <li><a href="#conclusion">Conclusion</a></li>
+      <li><a href="#references">References</a></li>
+      <li><a href="#bibtex">BibTeX</a></li>
+    </ol>
+  </div>
+</nav>
+
+<main>
+
+<section class="hero publication-header">
+  <div class="hero-body">
+    <div class="container is-max-desktop has-text-centered">
+      <h1 class="title is-1 publication-title">Code as Policies Versus a World Action Model</h1>
+      <p class="page-subtitle">A paired comparison on simulated pick-and-place</p>
+      <div class="is-size-5 publication-authors">Alan R. Fachini, Douglas Wildgrube Bertol and João Pedro Girardi</div>
+      <div class="affiliation">Santa Catarina State University (UDESC), Joinville, Brazil</div>
+      <div class="publication-venue">Preprint, under review</div>
+      <div class="publication-links">
+        <a href="static/pdfs/paper.pdf" class="button is-normal is-rounded is-dark"><svg class="ico"><use href="#i-file"/></svg><span>Paper</span></a>
+        <a href="#trials" class="button is-normal is-rounded is-dark"><svg class="ico"><use href="#i-play"/></svg><span>Videos</span></a>
+        <a href="#prompt" class="button is-normal is-rounded is-dark"><svg class="ico"><use href="#i-text"/></svg><span>System prompt</span></a>
+        <a href="#programs" class="button is-normal is-rounded is-dark"><svg class="ico"><use href="#i-code"/></svg><span>Programs</span></a>
+        <a href="#bibtex" class="button is-normal is-rounded is-dark"><svg class="ico"><use href="#i-quote"/></svg><span>BibTeX</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hero teaser">
+  <div class="hero-body">
+    <div class="container is-max-widescreen">
+      <video id="teaser" poster="static/images/teaser.webp" autoplay muted loop playsinline controls preload="metadata" aria-label="Layout 0 of the six tasks, Dream-1 and CaP side by side, eight times faster than the trials">
+        <source src="static/videos/teaser.mp4" type="video/mp4">
+      </video>
+      <p class="caption has-text-centered">The first layout of each task, eight times faster than simulated time. Dream-1 is on the left of each pair and Code as Policies (CaP) on the right. A view stops when its trial ends.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section hero is-light" id="abstract">
+  <div class="container is-max-desktop prose">
+    <h2 class="title is-3">Abstract</h2>
+    <p>A robot can turn an instruction into motion with a model that maps camera images to joint targets, or with a program that a language model writes over hand-built functions. We compare one method of each kind on the same simulated two-arm station, with the same layouts and the same scoring rule. Dream-1 is a World Action Model that we call through its public interface, without fine-tuning. In our version of Code as Policies (CaP), a large language model writes one Python program per task before any trial, and the Segment Anything Model (SAM) 3.1 finds the objects in the camera images. On six pick-and-place tasks with 10 randomized layouts each, CaP solved 41 of 60 layouts and Dream-1 solved 16. Only CaP solved 26 of the layouts, and only Dream-1 solved one. In 13 of CaP's 19 failures, the image segmenter mistook one part for another, and the program's own check, which relies on the same perception, accepted the wrong part. Dream-1 never completed a multi-part task, and in at least 16 of its 44 failures a wrong part ended up in a container.</p>
+  </div>
+</section>
+
+<section class="section" id="trials">
+  <div class="container is-max-widescreen">
+    <div class="prose">
+      <h2 class="title is-3">All 120 trials</h2>
+      <p>Both methods ran the same 60 layouts once each. Pick a cell to watch its two trials side by side, in the same simulated time. The table under the videos lists what CaP's program called, what each call returned, and which part was at that place in the simulator, which the program could not see.</p>
+    </div>
+    <div class="explorer">
+      <div class="grid-side">
+        <p class="legend"><span><i class="d on"></i>Dream-1 solved it</span><span><i class="c on"></i>CaP solved it</span><span><i class="d"></i><i class="c"></i>not solved</span></p>
+        <div class="outcomes">
+<!-- build:grid -->
+<table><thead><tr><th scope="col"><span class="sr">Task</span></th><th scope="col">0</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th><th scope="col">8</th><th scope="col">9</th><th scope="col">Solved</th></tr></thead>
+<tbody>
+<tr><th scope="row">T1</th><td><button data-trial="T1-0" aria-label="T1, layout 0: Dream-1 did not solve it, CaP did not solve it"><i class="d"></i><i class="c"></i></button></td><td><button data-trial="T1-1" aria-label="T1, layout 1: Dream-1 solved it, CaP solved it"><i class="d on"></i><i class="c on"></i></button></td><td><button data-trial="T1-2" aria-label="T1, layout 2: Dream-1 solved it, CaP solved it"><i class="d on"></i><i class="c on"></i></button></td><td><button data-trial="T1-3" aria-label="T1, layout 3: Dream-1 did not solve it, CaP did not solve it"><i class="d"></i><i class="c"></i></button></td><td><button data-trial="T1-4" aria-label="T1, layout 4: Dream-1 solved it, CaP solved it"><i class="d on"></i><i class="c on"></i></button></td><td><button data-trial="T1-5" aria-label="T1, layout 5: Dream-1 did not solve it, CaP solved it"><i class="d"></i><i class="c on"></i></button></td><td><button data-trial="T1-6" aria-label="T1, layout 6: Dream-1 did not solve it, CaP solved it"><i class="d"></i><i class="c on"></i></button></td><td><button data-trial="T1-7" aria-label="T1, layout 7: Dream-1 solved it, CaP solved it"><i class="d on"></i><i class="c on"></i></button></td><td><button data-trial="T1-8" aria-label="T1, layout 8: Dream-1 did not solve it, CaP solved it"><i class="d"></i><i class="c on"></i></button></td><td><button data-trial="T1-9" aria-label="T1, layout 9: Dream-1 did not solve it, CaP did not solve it"><i class="d"></i><i class="c"></i></button></td><td class="total"><span class="d">4</span><span class="c">7</span></td></tr>
+<tr><th scope="row">T2</th><td><button data-trial="T2-0" aria-label="T2, layout 0: Dream-1 solved it, CaP solved it"><i class="d on"></i><i class="c on"></i></button></td><td><button data-trial="T2-1" aria-label="T2, layout 1: Dream-1 solved it, CaP solved it"><i class="d on"></i><i class="c on"></i></button></td><td><button data-trial="T2-2" aria-label="T2, layout 2: Dream-1 did not solve it, CaP solved it"><i class="d"></i><i class="c on"></i></button></td><td><button data-trial="T2-3" aria-label="T2, layout 3: Dream-1 solved it, CaP solved it"><i class="d on"></i><i class="c on"></i></button></td><td><button data-trial="T2-4" aria-label="T2, layout 4: Dream-1 solved it, CaP solved it"><i class="d on"></i><i class="c on"></i></button></td><td><button data-trial="T2-5" aria-label="T2, layout 5: Dream-1 solved it, CaP solved it"><i class="d on"></i><i class="c on"></i></button></td><td><button data-trial="T2-6" aria-label="T2, layout 6: Dream-1 did not solve it, CaP solved it"><i class="d"></i><i class="c on"></i></button></td><td><button data-trial="T2-7" aria-label="T2, layout 7: Dream-1 solved it, CaP solved it"><i class="d on"></i><i class="c on"></i></button></td><td><button data-trial="T2-8" aria-label="T2, layout 8: Dream-1 solved it, CaP solved it"><i class="d on"></i><i class="c on"></i></button></td><td><button data-trial="T2-9" aria-label="T2, layout 9: Dream-1 solved it, CaP solved it"><i class="d on"></i><i class="c on"></i></button></td><td class="total"><span class="d">8</span><span class="c">10</span></td></tr>
+<tr><th scope="row">T3</th><td><button data-trial="T3-0" aria-label="T3, layout 0: Dream-1 did not solve it, CaP solved it"><i class="d"></i><i class="c on"></i></button></td><td><button data-trial="T3-1" aria-label="T3, layout 1: Dream-1 did not solve it, CaP solved it"><i class="d"></i><i class="c on"></i></button></td><td><button data-trial="T3-2" aria-label="T3, layout 2: Dream-1 did not solve it, CaP solved it"><i class="d"></i><i class="c on"></i></button></td><td><button data-trial="T3-3" aria-label="T3, layout 3: Dream-1 did not solve it, CaP solved it"><i class="d"></i><i class="c on"></i></button></td><td><button data-trial="T3-4" aria-label="T3, layout 4: Dream-1 did not solve it, CaP solved it"><i class="d"></i><i class="c on"></i></button></td><td><button data-trial="T3-5" aria-label="T3, layout 5: Dream-1 did not solve it, CaP solved it"><i class="d"></i><i class="c on"></i></button></td><td><button data-trial="T3-6" aria-label="T3, layout 6: Dream-1 solved it, CaP solved it"><i class="d on"></i><i class="c on"></i></button></td><td><button data-trial="T3-7" aria-label="T3, layout 7: Dream-1 did not solve it, CaP did not solve it"><i class="d"></i><i class="c"></i></button></td><td><button data-trial="T3-8" aria-label="T3, layout 8: Dream-1 did not solve it, CaP solved it"><i class="d"></i><i class="c on"></i></button></td><td><button data-trial="T3-9" aria-label="T3, layout 9: Dream-1 did not solve it, CaP solved it"><i class="d"></i><i class="c on"></i></button></td><td class="total"><span class="d">1</span><span class="c">9</span></td></tr>
+<tr><th scope="row">T4</th><td><button data-trial="T4-0" aria-label="T4, layout 0: Dream-1 did not solve it, CaP solved it"><i class="d"></i><i class="c on"></i></button></td><td><button data-trial="T4-1" aria-label="T4, layout 1: Dream-1 solved it, CaP solved it"><i class="d on"></i><i class="c on"></i></button></td><td><button data-trial="T4-2" aria-label="T4, layout 2: Dream-1 solved it, CaP solved it"><i class="d on"></i><i class="c on"></i></button></td><td><button data-trial="T4-3" aria-label="T4, layout 3: Dream-1 did not solve it, CaP solved it"><i class="d"></i><i class="c on"></i></button></td><td><button data-trial="T4-4" aria-label="T4, layout 4: Dream-1 solved it, CaP did not solve it"><i class="d on"></i><i class="c"></i></button></td><td><button data-trial="T4-5" aria-label="T4, layout 5: Dream-1 did not solve it, CaP solved it"><i class="d"></i><i class="c on"></i></button></td><td><button data-trial="T4-6" aria-label="T4, layout 6: Dream-1 did not solve it, CaP solved it"><i class="d"></i><i class="c on"></i></button></td><td><button data-trial="T4-7" aria-label="T4, layout 7: Dream-1 did not solve it, CaP solved it"><i class="d"></i><i class="c on"></i></button></td><td><button data-trial="T4-8" aria-label="T4, layout 8: Dream-1 did not solve it, CaP solved it"><i class="d"></i><i class="c on"></i></button></td><td><button data-trial="T4-9" aria-label="T4, layout 9: Dream-1 did not solve it, CaP solved it"><i class="d"></i><i class="c on"></i></button></td><td class="total"><span class="d">3</span><span class="c">9</span></td></tr>
+<tr><th scope="row">T5</th><td><button data-trial="T5-0" aria-label="T5, layout 0: Dream-1 did not solve it, CaP did not solve it"><i class="d"></i><i class="c"></i></button></td><td><button data-trial="T5-1" aria-label="T5, layout 1: Dream-1 did not solve it, CaP did not solve it"><i class="d"></i><i class="c"></i></button></td><td><button data-trial="T5-2" aria-label="T5, layout 2: Dream-1 did not solve it, CaP did not solve it"><i class="d"></i><i class="c"></i></button></td><td><button data-trial="T5-3" aria-label="T5, layout 3: Dream-1 did not solve it, CaP did not solve it"><i class="d"></i><i class="c"></i></button></td><td><button data-trial="T5-4" aria-label="T5, layout 4: Dream-1 did not solve it, CaP did not solve it"><i class="d"></i><i class="c"></i></button></td><td><button data-trial="T5-5" aria-label="T5, layout 5: Dream-1 did not solve it, CaP solved it"><i class="d"></i><i class="c on"></i></button></td><td><button data-trial="T5-6" aria-label="T5, layout 6: Dream-1 did not solve it, CaP did not solve it"><i class="d"></i><i class="c"></i></button></td><td><button data-trial="T5-7" aria-label="T5, layout 7: Dream-1 did not solve it, CaP did not solve it"><i class="d"></i><i class="c"></i></button></td><td><button data-trial="T5-8" aria-label="T5, layout 8: Dream-1 did not solve it, CaP did not solve it"><i class="d"></i><i class="c"></i></button></td><td><button data-trial="T5-9" aria-label="T5, layout 9: Dream-1 did not solve it, CaP did not solve it"><i class="d"></i><i class="c"></i></button></td><td class="total"><span class="d">0</span><span class="c">1</span></td></tr>
+<tr><th scope="row">T6</th><td><button data-trial="T6-0" aria-label="T6, layout 0: Dream-1 did not solve it, CaP solved it"><i class="d"></i><i class="c on"></i></button></td><td><button data-trial="T6-1" aria-label="T6, layout 1: Dream-1 did not solve it, CaP did not solve it"><i class="d"></i><i class="c"></i></button></td><td><button data-trial="T6-2" aria-label="T6, layout 2: Dream-1 did not solve it, CaP did not solve it"><i class="d"></i><i class="c"></i></button></td><td><button data-trial="T6-3" aria-label="T6, layout 3: Dream-1 did not solve it, CaP solved it"><i class="d"></i><i class="c on"></i></button></td><td><button data-trial="T6-4" aria-label="T6, layout 4: Dream-1 did not solve it, CaP did not solve it"><i class="d"></i><i class="c"></i></button></td><td><button data-trial="T6-5" aria-label="T6, layout 5: Dream-1 did not solve it, CaP solved it"><i class="d"></i><i class="c on"></i></button></td><td><button data-trial="T6-6" aria-label="T6, layout 6: Dream-1 did not solve it, CaP did not solve it"><i class="d"></i><i class="c"></i></button></td><td><button data-trial="T6-7" aria-label="T6, layout 7: Dream-1 did not solve it, CaP solved it"><i class="d"></i><i class="c on"></i></button></td><td><button data-trial="T6-8" aria-label="T6, layout 8: Dream-1 did not solve it, CaP solved it"><i class="d"></i><i class="c on"></i></button></td><td><button data-trial="T6-9" aria-label="T6, layout 9: Dream-1 did not solve it, CaP did not solve it"><i class="d"></i><i class="c"></i></button></td><td class="total"><span class="d">0</span><span class="c">5</span></td></tr></tbody></table>
+<!-- /build:grid -->
+        </div>
+        <p class="caption">Columns are the 10 layouts of each task. The last column counts the layouts that Dream-1 (first number) and CaP (second number) solved.</p>
+        <p class="caption">Trials to start with:</p>
+        <ul class="picks">
+          <li><button data-trial="T6-1">T6, layout 1</button> A fuse passes for a spark plug, and the check agrees.</li>
+          <li><button data-trial="T5-0">T5, layout 0</button> Dream-1 stalls one part short. CaP mixes up the kinds.</li>
+          <li><button data-trial="T4-4">T4, layout 4</button> The only layout that only Dream-1 solved.</li>
+          <li><button data-trial="T3-0">T3, layout 0</button> Dream-1 lifts the right fuse and drops it.</li>
+          <li><button data-trial="T5-5">T5, layout 5</button> The only success in T5, after 178 s.</li>
+        </ul>
+      </div>
+      <div class="viewer">
+        <h3 id="trial-name" aria-live="polite">T6, layout 1</h3>
+        <p id="trial-say"></p>
+        <div class="pair">
+          <figure><video id="video-d" muted playsinline preload="auto" aria-label="Dream-1's trial"></video><figcaption id="about-d"></figcaption></figure>
+          <figure><video id="video-c" muted playsinline preload="auto" aria-label="CaP's trial"></video><figcaption id="about-c"></figcaption></figure>
+        </div>
+        <div class="controls">
+          <button id="play" class="play">Play</button>
+          <input id="seek" type="range" min="0" max="180" step="0.1" value="0" aria-label="Simulated time in seconds">
+          <output id="clock" aria-live="off">0 s</output>
+          <label>Speed <select id="speed"><option value="1">1x</option><option value="4" selected>4x</option><option value="8">8x</option></select></label>
+        </div>
+        <div class="calls" tabindex="0" aria-label="CaP's calls in this trial">
+          <table>
+            <thead><tr><th scope="col">#</th><th scope="col">CaP's call</th><th scope="col">Returned</th><th scope="col">What was there</th></tr></thead>
+            <tbody id="calls"></tbody>
+          </table>
+        </div>
+        <p class="caption" id="calls-note"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section hero is-light" id="tasks">
+  <div class="container is-max-desktop">
+    <div class="prose">
+      <h2 class="title is-3">Tasks and station</h2>
+      <p>T1 asks for a battery among four colored blocks. T2 changes the object, T3 asks for a color, and T4 for a spatial relation: on every layout, the relay is at least 7 cm nearer to the bin than any other part. T5 sorts two fuses and two batteries into two containers, and T6 puts three named parts in the bin. The target's size and place and the distractors change along with the instruction, so a difference between two tasks has more than one possible cause.</p>
+    </div>
+    <div class="task-cards">
+      <figure><img src="static/images/task-T1.webp" width="640" height="438" loading="lazy" alt="Top view of T1: a battery and four colored blocks in front of the bin and beside it"><figcaption><strong>T1</strong> Put the 9-volt battery in the cardboard picking bin. <span>An object, 180 s</span></figcaption></figure>
+      <figure><img src="static/images/task-T2.webp" width="640" height="438" loading="lazy" alt="Top view of T2: a multimeter, a spark plug, a battery and a fuse"><figcaption><strong>T2</strong> Put the multimeter in the cardboard picking bin. <span>Another object, 180 s</span></figcaption></figure>
+      <figure><img src="static/images/task-T3.webp" width="640" height="438" loading="lazy" alt="Top view of T3: orange, white, green and yellow fuses"><figcaption><strong>T3</strong> Put the orange fuse in the cardboard picking bin. <span>A color, 180 s</span></figcaption></figure>
+      <figure><img src="static/images/task-T4.webp" width="640" height="438" loading="lazy" alt="Top view of T4: a relay near the bin, and a multimeter, a spark plug and a battery farther away"><figcaption><strong>T4</strong> Put the part closest to the bin in the bin. <span>A relation, 180 s</span></figcaption></figure>
+      <figure><img src="static/images/task-T5.webp" width="640" height="438" loading="lazy" alt="Top view of T5: two fuses, two batteries, the bin and a small box"><figcaption><strong>T5</strong> Put the fuses in the bin and the batteries in the small box. <span>Two categories, 480 s</span></figcaption></figure>
+      <figure><img src="static/images/task-T6.webp" width="640" height="438" loading="lazy" alt="Top view of T6: a multimeter, a spark plug, an orange fuse, a relay and a battery"><figcaption><strong>T6</strong> Put the multimeter, the spark plug and the orange fuse in the bin. <span>Three objects, 360 s</span></figcaption></figure>
+    </div>
+    <div class="prose">
+      <h3>Station</h3>
+      <p>We simulate a station with two I2RT YAM arms, each with six degrees of freedom, in Isaac Lab-Arena <a class="cite" href="#ref-25">[25]</a>, which runs on Isaac Lab <a class="cite" href="#ref-26">[26]</a>. The arms stand 0.61 m apart on a table 1.30 m wide and 1.10 m deep. Control runs at 20 Hz, and each action holds 14 targets: six joints and one gripper per arm. A fixed top camera looks down from 0.94 m above the table, and each arm has a wrist camera. Camera poses and intrinsics follow the calibrated station of Dream-1's developer.</p>
+      <figure class="wide"><img src="static/images/station.webp" width="1800" height="994" loading="lazy" alt="Top and side views of the station with the arms, the cameras, the bin and the small box, in metres"><figcaption>The station from above and from the side. Distances are in metres. x and y start midway between the arms, and height z starts at about the floor.</figcaption></figure>
+      <p>The bin is 27.5 cm wide and 22.7 cm deep. The parts come from NVIDIA's SimReady library: a 9-volt battery, a multimeter at 0.6 scale, four automotive fuses, a relay and a spark plug. We raised their friction, corrected their masses, and gave the target fuses and the spark plug of T6 box-shaped collision geometry so that they can be gripped and come to rest.</p>
+      <h3>Layouts and scoring</h3>
+      <p>Each task has 10 layouts, whose reset seeds derive from one base seed and are the same in every task. A layout shifts each part by up to 3 cm along each table axis and rotates it, for most parts by any angle.</p>
+      <figure class="wide"><img src="static/images/layouts.webp" width="1800" height="946" loading="lazy" alt="Maps of the ten layouts of each task, with every part's outline in blue"><figcaption>The 10 layouts of each task from above. Blue outlines are the parts in each layout, dashed outlines their default places, and black squares the arm bases.</figcaption></figure>
+      <p>A trial ends in success once the goal holds for 1 s, or in failure at the time limit. Each trial also gets a score, read at its end. In T1 to T4 the score is 1 when the target is released and at rest in the bin, and 0.5 when it is inside but moving or held. In T5 and T6 it is 1 when all parts are in place, and otherwise half the fraction in place. In every task a wrong part in or over a container, or any part off the table, sets the score to 0.</p>
+      <p>The simulation pauses while either method computes, so latency does not count against the time limit. Four Dream-1 trials, three in T5 and one in T6, stopped on a client error when the model returned a gripper value just outside its range. We widened the tolerance and reran those layouts. The page shows the reruns, which all scored 0.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="policies">
+  <div class="container is-max-desktop">
+    <div class="prose">
+      <h2 class="title is-3">The two policies</h2>
+      <p>Vision-language-action (VLA) models learn to map instructions and camera images to robot actions <a class="cite" href="#ref-1">[1]</a>, <a class="cite" href="#ref-2">[2]</a>, <a class="cite" href="#ref-3">[3]</a>. World Action Models (WAMs) learn to predict future video together with the actions <a class="cite" href="#ref-4">[4]</a>. Dream-1 is a commercial WAM trained on the same arms that we simulate <a class="cite" href="#ref-11">[11]</a>. When we ran it, in November 2026, it had the highest score of the three VLA models and WAMs tested on RoboDojo-RC, a real-robot benchmark that uses the same arms <a class="cite" href="#ref-12">[12]</a>. Code as Policies takes another route: a large language model (LLM) writes a program that calls perception and control functions, and no policy is trained for the task <a class="cite" href="#ref-5">[5]</a>.</p>
+    </div>
+    <div class="flows">
+      <div class="flow d">
+        <h3>Dream-1</h3>
+        <ol>
+          <li><span>every 0.8 s</span><strong>Observe</strong>The last nine images of each of three cameras at 320 by 176 pixels, the joint and gripper states, and the instruction</li>
+          <li><span>hosted model</span><strong>Predict</strong><code>dream-1-beta</code> replies with 48 actions of 14 targets each</li>
+          <li><span>20 Hz</span><strong>Act</strong>The arms run the first 16 actions, and the loop starts again with new images</li>
+        </ol>
+      </div>
+      <div class="flow c">
+        <h3>Code as Policies</h3>
+        <ol>
+          <li><span>once per task</span><strong>Write</strong>Claude Opus 5.5 reads the system prompt and the instruction and answers with one Python program</li>
+          <li><span>before any trial</span><strong>Check</strong>A static check rejects imports and file access, and a dry run without physics confirms that the program runs</li>
+          <li><span>during the trial</span><strong>Run</strong>The program can call six functions, which find objects with SAM 3.1 and move the arms. No LLM is called</li>
+        </ol>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="data">
+        <caption>What each policy gets and gives</caption>
+        <thead><tr><th scope="col"></th><th scope="col">Dream-1</th><th scope="col">CaP</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Images</th><td>Three cameras at 320 by 176, nine frames each, 0.2 s apart</td><td>Top camera and wrist close-ups at 1280 by 720</td></tr>
+          <tr><th scope="row">Also knows</th><td>Joint and gripper states</td><td>Joint states, camera poses, table height, the arms' kinematics</td></tr>
+          <tr><th scope="row">Output</th><td>Joint targets, 48 steps per reply</td><td>Calls to any of six functions</td></tr>
+          <tr><th scope="row">Trained or tuned for the tasks</th><td>No training. Three settings changed</td><td>No training. Functions written and corrected for this scene</td></tr>
+          <tr><th scope="row">Model requests</th><td>16,704 over the 60 trials, with a median round trip of 0.40 s</td><td>12 LLM requests in total, and SAM 3.1 on a graphics card</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="prose">
+      <h3>Dream-1</h3>
+      <p>We call the model through its public interface, with no fine-tuning. All its trials ran on November 23, 2026 (UTC). The developer's own loop also executes actions at 20 Hz, slower than the 30 Hz of the training data, and by default uses 30 actions of each reply <a class="cite" href="#ref-28">[28]</a>. We execute 16.</p>
+      <h3>Code as Policies</h3>
+      <p>The program can list the objects of a kind (<code>objects</code>), locate an object (<code>locate</code>), check whether it is in a container (<code>is_inside</code>), and move it (<code>pick</code>, <code>place</code> and <code>move</code>). The motion functions set the grasp, across the part's narrow side, and the carry height, and use inverse kinematics to choose an arm and a release point within reach. A failed motion returns a reason, such as an empty grasp, and the program decides whether to retry.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section hero is-light" id="prompt">
+  <div class="container is-max-desktop">
+    <div class="prose">
+      <h2 class="title is-3">System prompt</h2>
+      <p>This is the whole system prompt, the same for all six tasks. The user message holds one line, the task's instruction. Claude Opus 5.5 ran at its high-effort setting, and each program came from a single request of about 2,100 input and 600 output tokens.</p>
+      <div class="never">
+        <h3>What the prompt leaves out</h3>
+        <ul>
+          <li>The list of the scene's objects</li>
+          <li>Coordinates, heights and arm names</li>
+          <li>Any example with an object from the tasks</li>
+          <li>The results of any trial</li>
+        </ul>
+      </div>
+      <p><button class="copy-bibtex-btn" data-copy=".prompt-text"><svg class="ico"><use href="#i-copy"/></svg><span>Copy the prompt</span></button></p>
+    </div>
+<!-- build:prompt -->
+<!-- 920 words -->
+<section class="prompt-part"><h3>Rules</h3><p>What a program may do, and which way the axes point.</p>
+<pre tabindex="0"><code class="prompt-text" data-gap="1">You write a short Python program that makes a robot do what an instruction says. The robot has two arms over a
+table. The program runs once, from the top, with the functions below already in scope: do not import anything, and do
+not use `open`, `getattr`, `exec`, `eval`, `.format` (write f-strings instead) or names that start with an underscore.
+`np` (NumPy) is in scope too.
+
+- Refer to objects by the names the instruction uses, for example "mug". You are given no list of the scene's
+  objects: when the instruction speaks of a kind ("every marker"), ask `objects(kind)` for their names. Never write
+  coordinates, heights or arm names of your own: take a position from `locate`, and measure it again whenever
+  something may have moved.
+- `pick` and `place` return a `Result`. It is true when the motion worked, and its `reason` says what went wrong
+  otherwise. A motion that fails leaves the scene as it was or the object somewhere else, so look at the world
+  again before trying again. Retry a few times, at most, and use `print` to say what failed.
+- Check that the instruction's goal holds at the end (`is_inside`, or a comparison of `locate` positions).
+- World frame, in metres: x grows away from the robot (farther), y grows to the left, z grows up. "To the right" is
+  -y and "in front of" is a smaller x.
+
+Answer with the program only, in one ```python block, with comments where they help.</code></pre></section>
+<section class="prompt-part"><h3>Cameras</h3><p>What changes when positions are measured instead of known.</p>
+<pre tabindex="0"><code class="prompt-text" data-gap="2">- The robot sees the table through cameras, so what `locate` and `objects` return is measured, not known: a position
+  can be off by a centimetre or two, an object hidden behind an arm may not be found (`locate` then raises an error,
+  which ends the program), and `objects(kind)` can miss an object or give one too many. Check the goal at the end and
+  retry what failed, rather than trusting that a motion worked.
+- When `place` returns "unreachable", the robot has put the object back down where `pick` lifted it, so the hand is
+  empty again and the next `pick` can go ahead.</code></pre></section>
+<section class="prompt-part"><h3>Functions</h3><p>The signature and description of each function, taken from the code.</p>
+<pre tabindex="0"><code class="prompt-text" data-gap="2">In scope:
+
+```python
+<span class="tk">class</span> Located:
+    <span class="ts">"""An object as perception has it now, in the world frame (x forward, y left, z up, metres)."""</span>
+
+<span class="tk">class</span> Result:
+    <span class="ts">"""What a motion did: ``ok`` (true when it worked, and so is the result in an ``if``) and ``reason`` (why not; ``pick`` and ``place`` list theirs)."""</span>
+
+<span class="tk">def</span> <span class="tf">locate</span>(name: str) -&gt; Located:
+    <span class="ts">"""Where the object called ``name`` is, measured now: ``.pos`` is its centre (x, y, z) and ``.size`` its bounding box (dx, dy, dz), both in metres, as arrays. Raises an error if there is no such object."""</span>
+
+<span class="tk">def</span> <span class="tf">objects</span>(kind: str) -&gt; list[str]:
+    <span class="ts">"""The names of the objects in the scene that are a ``kind`` (``objects("marker")`` lists every marker), each one a name that ``locate``, ``pick``, ``place`` and ``is_inside`` accept. An empty list if there is none."""</span>
+
+<span class="tk">def</span> <span class="tf">pick</span>(name: str) -&gt; Result:
+    <span class="ts">"""Pick up the object called ``name`` and lift it. The robot chooses the arm and the grip. Returns ``Result(ok, reason)``. ``reason`` is "done" (it is held), "holding" (the hand is already full), "too_wide" (it does not fit between the open fingers), "unreachable" (no arm reaches it, nothing moved) or "empty_grasp" (the fingers closed on nothing, or it slipped out in the lift)."""</span>
+
+<span class="tk">def</span> <span class="tf">place</span>(target: str | Sequence[float]) -&gt; Result:
+    <span class="ts">"""Carry what is held to ``target`` and let it go. ``target`` is an object's name (a container takes it inside, anything else takes it on top) or a position ``(x, y)`` on the table. Returns ``Result(ok, reason)``. ``reason`` is "done" (let go at the target, which says nothing about whether the task is done), "not_holding" (nothing is held), "unreachable" (the arm that picked cannot reach it, nothing moved) or "dropped" (it was lost on the way)."""</span>
+
+<span class="tk">def</span> <span class="tf">move</span>(name: str, dx: float, dy: float) -&gt; Result:
+    <span class="ts">"""Move the object called ``name`` by ``dx`` (forward) and ``dy`` (left) metres on the table: a pick, then a place at the shifted position. Returns the first ``Result`` that is not ok, else the place's."""</span>
+
+<span class="tk">def</span> <span class="tf">is_inside</span>(name: str, container: str) -&gt; bool:
+    <span class="ts">"""Whether the object called ``name`` is inside the one called ``container``: its centre is over the container's footprint and below its top."""</span>
+```</code></pre></section>
+<section class="prompt-part"><h3>Examples</h3><p>Three programs for a desk scene that shares no object with the tasks.</p>
+<pre tabindex="0"><code class="prompt-text" data-gap="0">Examples:
+
+```python
+<span class="tc"># Instruction: Put every marker in the mug.</span>
+mug = <span class="ts">"</span><span class="ts">mug</span><span class="ts">"</span>
+
+<span class="tk">for</span> marker <span class="tk">in</span> <span class="tf">objects</span>(<span class="ts">"</span><span class="ts">marker</span><span class="ts">"</span>):  <span class="tc"># the names of the markers in the scene, as many as there are</span>
+    <span class="tk">for</span> attempt <span class="tk">in</span> range(3):
+        <span class="tk">if</span> <span class="tf">is_inside</span>(marker, mug):
+            <span class="tk">break</span>
+        <span class="tk">if</span> <span class="tk">not</span> <span class="tf">pick</span>(marker).ok:
+            print(<span class="ts">f</span><span class="ts">"</span><span class="ts">attempt </span><span class="ts">{</span>attempt<span class="ts">}</span><span class="ts">: could not pick the </span><span class="ts">{</span>marker<span class="ts">}</span><span class="ts">"</span>)
+            <span class="tk">continue</span>
+        placed = <span class="tf">place</span>(mug)
+        <span class="tk">if</span> <span class="tk">not</span> placed.ok:
+            print(<span class="ts">f</span><span class="ts">"</span><span class="ts">attempt </span><span class="ts">{</span>attempt<span class="ts">}</span><span class="ts">: the </span><span class="ts">{</span>marker<span class="ts">}</span><span class="ts"> did not go in, place says </span><span class="ts">{</span>placed.reason<span class="ts">}</span><span class="ts">"</span>)
+```
+
+```python
+<span class="tc"># Instruction: Put the notebook on the tray.</span>
+notebook = <span class="ts">"</span><span class="ts">notebook</span><span class="ts">"</span>
+tray = <span class="ts">"</span><span class="ts">tray</span><span class="ts">"</span>
+
+<span class="tk">for</span> attempt <span class="tk">in</span> range(3):
+    picked = <span class="tf">pick</span>(notebook)
+    <span class="tk">if</span> <span class="tk">not</span> picked.ok:
+        print(<span class="ts">f</span><span class="ts">"</span><span class="ts">attempt </span><span class="ts">{</span>attempt<span class="ts">}</span><span class="ts">: pick failed, </span><span class="ts">{</span>picked.reason<span class="ts">}</span><span class="ts">"</span>)
+        <span class="tk">continue</span>
+    placed = <span class="tf">place</span>(tray)
+    <span class="tk">if</span> placed.ok <span class="tk">and</span> <span class="tf">locate</span>(notebook).pos[2] &gt; <span class="tf">locate</span>(tray).pos[2]:
+        <span class="tk">break</span>
+    print(<span class="ts">f</span><span class="ts">"</span><span class="ts">attempt </span><span class="ts">{</span>attempt<span class="ts">}</span><span class="ts">: the notebook is not on the tray, place says </span><span class="ts">{</span>placed.reason<span class="ts">}</span><span class="ts">"</span>)
+```
+
+```python
+<span class="tc"># Instruction: Move the stapler a bit to the left, and then put the sponge in front of it.</span>
+stapler = <span class="ts">"</span><span class="ts">stapler</span><span class="ts">"</span>
+sponge = <span class="ts">"</span><span class="ts">sponge</span><span class="ts">"</span>
+
+moved = <span class="tf">move</span>(stapler, 0.0, 0.05)  <span class="tc"># to the left is +y</span>
+<span class="tk">if</span> <span class="tk">not</span> moved.ok:
+    print(<span class="ts">f</span><span class="ts">"</span><span class="ts">could not move the stapler: </span><span class="ts">{</span>moved.reason<span class="ts">}</span><span class="ts">"</span>)
+
+<span class="tc"># In front of the stapler means nearer the robot: a smaller x. Where it is now, not where it started.</span>
+stapler_now = <span class="tf">locate</span>(stapler).pos
+target = (stapler_now[0] - 0.08, stapler_now[1])
+<span class="tk">for</span> _ <span class="tk">in</span> range(3):
+    <span class="tk">if</span> <span class="tk">not</span> <span class="tf">pick</span>(sponge).ok:
+        <span class="tk">continue</span>
+    <span class="tk">if</span> <span class="tf">place</span>(target).ok:
+        <span class="tk">break</span>
+```</code></pre></section>
+<!-- /build:prompt -->
+  </div>
+</section>
+
+<section class="section" id="programs">
+  <div class="container is-max-desktop">
+    <div class="prose">
+      <h2 class="title is-3">Generated programs</h2>
+      <p>These are the six programs as Claude Opus 5.5 wrote them. All of them retry, and three loop over names. Only the one for T4 does arithmetic, to find the part nearest the bin. The prompt offers only six functions. The programs use five of them, marked here, and none uses <code>move</code>.</p>
+    </div>
+    <div class="programs">
+<!-- build:programs -->
+<div role="tablist" aria-label="Task"><button role="tab" id="tab-T1" aria-controls="program-T1" aria-selected="true">T1</button><button role="tab" id="tab-T2" aria-controls="program-T2" aria-selected="false" tabindex=-1>T2</button><button role="tab" id="tab-T3" aria-controls="program-T3" aria-selected="false" tabindex=-1>T3</button><button role="tab" id="tab-T4" aria-controls="program-T4" aria-selected="false" tabindex=-1>T4</button><button role="tab" id="tab-T5" aria-controls="program-T5" aria-selected="false" tabindex=-1>T5</button><button role="tab" id="tab-T6" aria-controls="program-T6" aria-selected="false" tabindex=-1>T6</button></div>
+<div role="tabpanel" id="program-T1" aria-labelledby="tab-T1" class="program">
+<p class="program-head"><strong>Put the 9-volt battery in the cardboard picking bin.</strong> <span>27 lines, 411 output tokens, solved 7 of 10 layouts</span></p>
+<pre tabindex="0"><code><span class="tc"># Instruction: Put the 9-volt battery in the cardboard picking bin.</span>
+battery = <span class="ts">"</span><span class="ts">9-volt battery</span><span class="ts">"</span>
+bin_name = <span class="ts">"</span><span class="ts">cardboard picking bin</span><span class="ts">"</span>
+
+<span class="tk">for</span> attempt <span class="tk">in</span> range(4):
+    <span class="tc"># Look at the world again before each try: a failed motion may have moved things.</span>
+    <span class="tk">if</span> <span class="tf">is_inside</span>(battery, bin_name):
+        <span class="tk">break</span>
+    picked = <span class="tf">pick</span>(battery)
+    <span class="tk">if</span> <span class="tk">not</span> picked.ok:
+        print(<span class="ts">f</span><span class="ts">"</span><span class="ts">attempt </span><span class="ts">{</span>attempt<span class="ts">}</span><span class="ts">: could not pick the </span><span class="ts">{</span>battery<span class="ts">}</span><span class="ts">, pick says </span><span class="ts">{</span>picked.reason<span class="ts">}</span><span class="ts">"</span>)
+        <span class="tk">if</span> picked.reason <span class="tk">in</span> (<span class="ts">"</span><span class="ts">too_wide</span><span class="ts">"</span>, <span class="ts">"</span><span class="ts">unreachable</span><span class="ts">"</span>):
+            <span class="tc"># Retrying the same pick will not help.</span>
+            <span class="tk">break</span>
+        <span class="tk">continue</span>
+    placed = <span class="tf">place</span>(bin_name)  <span class="tc"># a container takes it inside</span>
+    <span class="tk">if</span> <span class="tk">not</span> placed.ok:
+        print(<span class="ts">f</span><span class="ts">"</span><span class="ts">attempt </span><span class="ts">{</span>attempt<span class="ts">}</span><span class="ts">: the </span><span class="ts">{</span>battery<span class="ts">}</span><span class="ts"> did not go in, place says </span><span class="ts">{</span>placed.reason<span class="ts">}</span><span class="ts">"</span>)
+        <span class="tk">if</span> placed.reason == <span class="ts">"</span><span class="ts">unreachable</span><span class="ts">"</span>:
+            <span class="tc"># The battery is back where it was picked, and the arm that picked it cannot reach the bin.</span>
+            <span class="tk">continue</span>
+
+<span class="tc"># Check the goal at the end.</span>
+<span class="tk">if</span> <span class="tf">is_inside</span>(battery, bin_name):
+    print(<span class="ts">f</span><span class="ts">"</span><span class="ts">The </span><span class="ts">{</span>battery<span class="ts">}</span><span class="ts"> is in the </span><span class="ts">{</span>bin_name<span class="ts">}</span><span class="ts">.</span><span class="ts">"</span>)
+<span class="tk">else</span>:
+    print(<span class="ts">f</span><span class="ts">"</span><span class="ts">Failed: the </span><span class="ts">{</span>battery<span class="ts">}</span><span class="ts"> is not in the </span><span class="ts">{</span>bin_name<span class="ts">}</span><span class="ts">.</span><span class="ts">"</span>)</code></pre></div>
+<div role="tabpanel" id="program-T2" aria-labelledby="tab-T2" class="program">
+<p class="program-head"><strong>Put the multimeter in the cardboard picking bin.</strong> <span>32 lines, 596 output tokens, solved 10 of 10 layouts</span></p>
+<pre tabindex="0"><code><span class="tc"># Instruction: Put the multimeter in the cardboard picking bin.</span>
+multimeter = <span class="ts">"</span><span class="ts">multimeter</span><span class="ts">"</span>
+bin_name = <span class="ts">"</span><span class="ts">cardboard picking bin</span><span class="ts">"</span>
+
+<span class="tk">for</span> attempt <span class="tk">in</span> range(4):
+    <span class="tc"># Check the goal first: a previous attempt may have worked despite its reported result.</span>
+    <span class="tk">if</span> <span class="tf">is_inside</span>(multimeter, bin_name):
+        <span class="tk">break</span>
+
+    picked = <span class="tf">pick</span>(multimeter)
+    <span class="tk">if</span> <span class="tk">not</span> picked.ok:
+        print(<span class="ts">f</span><span class="ts">"</span><span class="ts">attempt </span><span class="ts">{</span>attempt<span class="ts">}</span><span class="ts">: could not pick the multimeter, pick says </span><span class="ts">{</span>picked.reason<span class="ts">}</span><span class="ts">"</span>)
+        <span class="tk">if</span> picked.reason == <span class="ts">"</span><span class="ts">too_wide</span><span class="ts">"</span>:
+            <span class="tc"># It does not fit between the fingers; retrying will not change that.</span>
+            <span class="tk">break</span>
+        <span class="tk">if</span> picked.reason == <span class="ts">"</span><span class="ts">holding</span><span class="ts">"</span>:
+            <span class="tc"># The hand is already full: set whatever is held down in the bin to free it,</span>
+            <span class="tc"># then try again on the next attempt.</span>
+            <span class="tf">place</span>(bin_name)
+        <span class="tk">continue</span>
+
+    placed = <span class="tf">place</span>(bin_name)  <span class="tc"># a container takes the object inside</span>
+    <span class="tk">if</span> <span class="tk">not</span> placed.ok:
+        <span class="tc"># "unreachable" puts it back where it was lifted; "dropped" leaves it elsewhere.</span>
+        <span class="tc"># Either way the next attempt picks it again from wherever it is now.</span>
+        print(<span class="ts">f</span><span class="ts">"</span><span class="ts">attempt </span><span class="ts">{</span>attempt<span class="ts">}</span><span class="ts">: the multimeter did not go in, place says </span><span class="ts">{</span>placed.reason<span class="ts">}</span><span class="ts">"</span>)
+
+<span class="tc"># Final check of the goal.</span>
+<span class="tk">if</span> <span class="tf">is_inside</span>(multimeter, bin_name):
+    print(<span class="ts">"</span><span class="ts">the multimeter is in the cardboard picking bin</span><span class="ts">"</span>)
+<span class="tk">else</span>:
+    print(<span class="ts">"</span><span class="ts">failed: the multimeter is not in the cardboard picking bin</span><span class="ts">"</span>)</code></pre></div>
+<div role="tabpanel" id="program-T3" aria-labelledby="tab-T3" class="program">
+<p class="program-head"><strong>Put the orange fuse in the cardboard picking bin.</strong> <span>28 lines, 408 output tokens, solved 9 of 10 layouts</span></p>
+<pre tabindex="0"><code><span class="tc"># Instruction: Put the orange fuse in the cardboard picking bin.</span>
+fuse = <span class="ts">"</span><span class="ts">orange fuse</span><span class="ts">"</span>
+bin_name = <span class="ts">"</span><span class="ts">cardboard picking bin</span><span class="ts">"</span>
+
+<span class="tk">for</span> attempt <span class="tk">in</span> range(4):
+    <span class="tc"># Check the goal first: a previous attempt may have succeeded despite what the motion reported.</span>
+    <span class="tk">if</span> <span class="tf">is_inside</span>(fuse, bin_name):
+        <span class="tk">break</span>
+
+    picked = <span class="tf">pick</span>(fuse)
+    <span class="tk">if</span> <span class="tk">not</span> picked.ok:
+        print(<span class="ts">f</span><span class="ts">"</span><span class="ts">attempt </span><span class="ts">{</span>attempt<span class="ts">}</span><span class="ts">: could not pick the </span><span class="ts">{</span>fuse<span class="ts">}</span><span class="ts">, pick says </span><span class="ts">{</span>picked.reason<span class="ts">}</span><span class="ts">"</span>)
+        <span class="tk">if</span> picked.reason == <span class="ts">"</span><span class="ts">too_wide</span><span class="ts">"</span>:
+            <span class="tk">break</span>  <span class="tc"># it will never fit between the fingers, retrying won't help</span>
+        <span class="tk">continue</span>
+
+    placed = <span class="tf">place</span>(bin_name)
+    <span class="tk">if</span> <span class="tk">not</span> placed.ok:
+        print(<span class="ts">f</span><span class="ts">"</span><span class="ts">attempt </span><span class="ts">{</span>attempt<span class="ts">}</span><span class="ts">: the </span><span class="ts">{</span>fuse<span class="ts">}</span><span class="ts"> did not go in, place says </span><span class="ts">{</span>placed.reason<span class="ts">}</span><span class="ts">"</span>)
+        <span class="tk">if</span> placed.reason == <span class="ts">"</span><span class="ts">unreachable</span><span class="ts">"</span>:
+            <span class="tc"># The fuse was put back where it was picked from; the next pick may use another arm.</span>
+            <span class="tk">continue</span>
+
+<span class="tc"># Verify the instruction's goal at the end.</span>
+<span class="tk">if</span> <span class="tf">is_inside</span>(fuse, bin_name):
+    print(<span class="ts">f</span><span class="ts">"</span><span class="ts">the </span><span class="ts">{</span>fuse<span class="ts">}</span><span class="ts"> is in the </span><span class="ts">{</span>bin_name<span class="ts">}</span><span class="ts">"</span>)
+<span class="tk">else</span>:
+    print(<span class="ts">f</span><span class="ts">"</span><span class="ts">failed: the </span><span class="ts">{</span>fuse<span class="ts">}</span><span class="ts"> is not in the </span><span class="ts">{</span>bin_name<span class="ts">}</span><span class="ts">"</span>)</code></pre></div>
+<div role="tabpanel" id="program-T4" aria-labelledby="tab-T4" class="program">
+<p class="program-head"><strong>Put the part closest to the bin in the bin.</strong> <span>45 lines, 940 output tokens, solved 9 of 10 layouts</span></p>
+<pre tabindex="0"><code><span class="tc"># Instruction: Put the part closest to the bin in the bin.</span>
+bin_name = <span class="ts">"</span><span class="ts">bin</span><span class="ts">"</span>
+
+bin_pos = <span class="tf">locate</span>(bin_name).pos
+
+<span class="tc"># Find the part nearest the bin, measured on the table (x, y). Parts already in the</span>
+<span class="tc"># bin are left out. A name that perception cannot locate (a spurious detection, or one</span>
+<span class="tc"># hidden behind an arm) is skipped instead of ending the program.</span>
+closest = <span class="tk">None</span>
+closest_dist = <span class="tk">None</span>
+<span class="tk">for</span> part <span class="tk">in</span> <span class="tf">objects</span>(<span class="ts">"</span><span class="ts">part</span><span class="ts">"</span>):
+    <span class="tk">if</span> part == bin_name:
+        <span class="tk">continue</span>
+    <span class="tk">try</span>:
+        part_pos = <span class="tf">locate</span>(part).pos
+    <span class="tk">except</span> Exception:
+        print(<span class="ts">f</span><span class="ts">"</span><span class="ts">could not locate the </span><span class="ts">{</span>part<span class="ts">}</span><span class="ts">, skipping it</span><span class="ts">"</span>)
+        <span class="tk">continue</span>
+    <span class="tk">if</span> <span class="tf">is_inside</span>(part, bin_name):
+        <span class="tk">continue</span>
+    dist = float(np.linalg.norm(part_pos[:2] - bin_pos[:2]))
+    <span class="tk">if</span> closest_dist <span class="tk">is</span> <span class="tk">None</span> <span class="tk">or</span> dist &lt; closest_dist:
+        closest = part
+        closest_dist = dist
+
+<span class="tk">if</span> closest <span class="tk">is</span> <span class="tk">None</span>:
+    print(<span class="ts">"</span><span class="ts">found no part outside the bin</span><span class="ts">"</span>)
+<span class="tk">else</span>:
+    print(<span class="ts">f</span><span class="ts">"</span><span class="ts">the part closest to the bin is the </span><span class="ts">{</span>closest<span class="ts">}</span><span class="ts">, </span><span class="ts">{</span>closest_dist<span class="ts">:</span><span class="ts">.3f</span><span class="ts">}</span><span class="ts"> m away</span><span class="ts">"</span>)
+    <span class="tk">for</span> attempt <span class="tk">in</span> range(3):
+        <span class="tk">if</span> <span class="tf">is_inside</span>(closest, bin_name):
+            <span class="tk">break</span>
+        picked = <span class="tf">pick</span>(closest)
+        <span class="tk">if</span> <span class="tk">not</span> picked.ok:
+            print(<span class="ts">f</span><span class="ts">"</span><span class="ts">attempt </span><span class="ts">{</span>attempt<span class="ts">}</span><span class="ts">: could not pick the </span><span class="ts">{</span>closest<span class="ts">}</span><span class="ts">, </span><span class="ts">{</span>picked.reason<span class="ts">}</span><span class="ts">"</span>)
+            <span class="tk">continue</span>
+        placed = <span class="tf">place</span>(bin_name)
+        <span class="tk">if</span> <span class="tk">not</span> placed.ok:
+            print(<span class="ts">f</span><span class="ts">"</span><span class="ts">attempt </span><span class="ts">{</span>attempt<span class="ts">}</span><span class="ts">: the </span><span class="ts">{</span>closest<span class="ts">}</span><span class="ts"> did not go in, place says </span><span class="ts">{</span>placed.reason<span class="ts">}</span><span class="ts">"</span>)
+
+    <span class="tc"># Check the goal at the end.</span>
+    <span class="tk">if</span> <span class="tf">is_inside</span>(closest, bin_name):
+        print(<span class="ts">f</span><span class="ts">"</span><span class="ts">the </span><span class="ts">{</span>closest<span class="ts">}</span><span class="ts"> is in the bin</span><span class="ts">"</span>)
+    <span class="tk">else</span>:
+        print(<span class="ts">f</span><span class="ts">"</span><span class="ts">failed: the </span><span class="ts">{</span>closest<span class="ts">}</span><span class="ts"> is not in the bin</span><span class="ts">"</span>)</code></pre></div>
+<div role="tabpanel" id="program-T5" aria-labelledby="tab-T5" class="program">
+<p class="program-head"><strong>Put the fuses in the bin and the batteries in the small box.</strong> <span>39 lines, 853 output tokens, solved 1 of 10 layouts</span></p>
+<pre tabindex="0"><code><span class="tc"># Instruction: Put the fuses in the bin and the batteries in the small box.</span>
+bin_name = <span class="ts">"</span><span class="ts">bin</span><span class="ts">"</span>
+small_box = <span class="ts">"</span><span class="ts">small box</span><span class="ts">"</span>
+
+
+<span class="tk">def</span> put_inside(item, container):
+    <span class="ts">"""Pick the item and place it in the container, retrying a few times. True if it ends up inside."""</span>
+    <span class="tk">for</span> attempt <span class="tk">in</span> range(3):
+        <span class="tc"># Look at the world again before each try: a failed motion may have moved things.</span>
+        <span class="tk">if</span> <span class="tf">is_inside</span>(item, container):
+            <span class="tk">return</span> <span class="tk">True</span>
+        picked = <span class="tf">pick</span>(item)
+        <span class="tk">if</span> <span class="tk">not</span> picked.ok:
+            print(<span class="ts">f</span><span class="ts">"</span><span class="ts">attempt </span><span class="ts">{</span>attempt<span class="ts">}</span><span class="ts">: could not pick the </span><span class="ts">{</span>item<span class="ts">}</span><span class="ts">, pick says </span><span class="ts">{</span>picked.reason<span class="ts">}</span><span class="ts">"</span>)
+            <span class="tk">if</span> picked.reason <span class="tk">in</span> (<span class="ts">"</span><span class="ts">too_wide</span><span class="ts">"</span>, <span class="ts">"</span><span class="ts">unreachable</span><span class="ts">"</span>):
+                <span class="tk">return</span> <span class="tk">False</span>  <span class="tc"># trying again will not change this</span>
+            <span class="tk">continue</span>
+        placed = <span class="tf">place</span>(container)
+        <span class="tk">if</span> <span class="tk">not</span> placed.ok:
+            <span class="tc"># "unreachable": it was put back where it was picked; "dropped": it is somewhere else now.</span>
+            print(<span class="ts">f</span><span class="ts">"</span><span class="ts">attempt </span><span class="ts">{</span>attempt<span class="ts">}</span><span class="ts">: the </span><span class="ts">{</span>item<span class="ts">}</span><span class="ts"> did not go in the </span><span class="ts">{</span>container<span class="ts">}</span><span class="ts">, place says </span><span class="ts">{</span>placed.reason<span class="ts">}</span><span class="ts">"</span>)
+    <span class="tk">return</span> <span class="tf">is_inside</span>(item, container)
+
+
+<span class="tc"># The task: each kind of object goes to its own container.</span>
+jobs = [(<span class="ts">"</span><span class="ts">fuse</span><span class="ts">"</span>, bin_name), (<span class="ts">"</span><span class="ts">battery</span><span class="ts">"</span>, small_box)]
+
+<span class="tk">for</span> kind, container <span class="tk">in</span> jobs:
+    <span class="tk">for</span> item <span class="tk">in</span> <span class="tf">objects</span>(kind):
+        put_inside(item, container)
+
+<span class="tc"># Final check: ask perception again, in case an object was missed the first time.</span>
+<span class="tc"># Anything that is still not inside gets one more round of tries.</span>
+<span class="tk">for</span> kind, container <span class="tk">in</span> jobs:
+    <span class="tk">for</span> item <span class="tk">in</span> <span class="tf">objects</span>(kind):
+        <span class="tk">if</span> <span class="tk">not</span> <span class="tf">is_inside</span>(item, container):
+            print(<span class="ts">f</span><span class="ts">"</span><span class="ts">the </span><span class="ts">{</span>item<span class="ts">}</span><span class="ts"> is not in the </span><span class="ts">{</span>container<span class="ts">}</span><span class="ts"> yet, trying again</span><span class="ts">"</span>)
+            <span class="tk">if</span> <span class="tk">not</span> put_inside(item, container):
+                print(<span class="ts">f</span><span class="ts">"</span><span class="ts">failed: the </span><span class="ts">{</span>item<span class="ts">}</span><span class="ts"> is still not in the </span><span class="ts">{</span>container<span class="ts">}</span><span class="ts">"</span>)</code></pre></div>
+<div role="tabpanel" id="program-T6" aria-labelledby="tab-T6" class="program">
+<p class="program-head"><strong>Put the multimeter, the spark plug and the orange fuse in the bin.</strong> <span>34 lines, 500 output tokens, solved 5 of 10 layouts</span></p>
+<pre tabindex="0"><code><span class="tc"># Instruction: Put the multimeter, the spark plug and the orange fuse in the bin.</span>
+bin_name = <span class="ts">"</span><span class="ts">bin</span><span class="ts">"</span>
+items = [<span class="ts">"</span><span class="ts">multimeter</span><span class="ts">"</span>, <span class="ts">"</span><span class="ts">spark plug</span><span class="ts">"</span>, <span class="ts">"</span><span class="ts">orange fuse</span><span class="ts">"</span>]
+
+<span class="tk">for</span> item <span class="tk">in</span> items:
+    <span class="tk">for</span> attempt <span class="tk">in</span> range(3):
+        <span class="tc"># Look at the world again before each try: a failed motion may have moved things.</span>
+        <span class="tk">if</span> <span class="tf">is_inside</span>(item, bin_name):
+            <span class="tk">break</span>
+        picked = <span class="tf">pick</span>(item)
+        <span class="tk">if</span> <span class="tk">not</span> picked.ok:
+            print(<span class="ts">f</span><span class="ts">"</span><span class="ts">attempt </span><span class="ts">{</span>attempt<span class="ts">}</span><span class="ts">: could not pick the </span><span class="ts">{</span>item<span class="ts">}</span><span class="ts">, pick says </span><span class="ts">{</span>picked.reason<span class="ts">}</span><span class="ts">"</span>)
+            <span class="tk">if</span> picked.reason == <span class="ts">"</span><span class="ts">holding</span><span class="ts">"</span>:
+                <span class="tc"># Something is already in the hand: put it in the bin to free the hand.</span>
+                freed = <span class="tf">place</span>(bin_name)
+                <span class="tk">if</span> <span class="tk">not</span> freed.ok:
+                    print(<span class="ts">f</span><span class="ts">"</span><span class="ts">attempt </span><span class="ts">{</span>attempt<span class="ts">}</span><span class="ts">: could not free the hand, place says </span><span class="ts">{</span>freed.reason<span class="ts">}</span><span class="ts">"</span>)
+            <span class="tk">elif</span> picked.reason <span class="tk">in</span> (<span class="ts">"</span><span class="ts">too_wide</span><span class="ts">"</span>, <span class="ts">"</span><span class="ts">unreachable</span><span class="ts">"</span>):
+                <span class="tc"># Retrying the same grasp will not help.</span>
+                <span class="tk">break</span>
+            <span class="tk">continue</span>
+        placed = <span class="tf">place</span>(bin_name)
+        <span class="tk">if</span> <span class="tk">not</span> placed.ok:
+            print(<span class="ts">f</span><span class="ts">"</span><span class="ts">attempt </span><span class="ts">{</span>attempt<span class="ts">}</span><span class="ts">: the </span><span class="ts">{</span>item<span class="ts">}</span><span class="ts"> did not go in the bin, place says </span><span class="ts">{</span>placed.reason<span class="ts">}</span><span class="ts">"</span>)
+            <span class="tk">if</span> placed.reason == <span class="ts">"</span><span class="ts">unreachable</span><span class="ts">"</span>:
+                <span class="tc"># The object was put back where it was lifted; another try may pick with the other arm.</span>
+                <span class="tk">continue</span>
+
+<span class="tc"># Check the goal at the end.</span>
+<span class="tk">for</span> item <span class="tk">in</span> items:
+    <span class="tk">if</span> <span class="tf">is_inside</span>(item, bin_name):
+        print(<span class="ts">f</span><span class="ts">"</span><span class="ts">the </span><span class="ts">{</span>item<span class="ts">}</span><span class="ts"> is in the bin</span><span class="ts">"</span>)
+    <span class="tk">else</span>:
+        print(<span class="ts">f</span><span class="ts">"</span><span class="ts">the </span><span class="ts">{</span>item<span class="ts">}</span><span class="ts"> is NOT in the bin</span><span class="ts">"</span>)</code></pre></div>
+<!-- /build:programs -->
+    </div>
+  </div>
+</section>
+
+<section class="section hero is-light" id="perception">
+  <div class="container is-max-desktop">
+    <div class="prose">
+      <h2 class="title is-3">From a name to a grasp</h2>
+      <p>Each name in the program becomes a text prompt for SAM 3.1, a later checkpoint of SAM 3 <a class="cite" href="#ref-21">[21]</a>. The images below follow the name "multimeter" on a development layout of T2.</p>
+    </div>
+    <div class="steps">
+      <figure><img src="static/images/perception-1-tiles.webp" width="960" height="540" loading="lazy" alt="The top camera's frame with a four by four grid and one tile marked"><figcaption><strong>1. Look at the whole frame and at 16 tiles.</strong> SAM 3.1 runs on the 1280 by 720 frame and on a 4 by 4 grid of overlapping tiles. Without the tiles it missed the 9-volt battery.</figcaption></figure>
+      <figure><img src="static/images/perception-2-answers.webp" width="960" height="540" loading="lazy" alt="Masks for cardboard box, 0.94, and for multimeter, 0.98 on the multimeter and 0.58 on the battery"><figcaption><strong>2. Keep the best answer.</strong> "Multimeter" scores 0.98 on the multimeter and 0.58 on the battery. A named part needs a score of at least 0.3. The bin is found as a "cardboard box".</figcaption></figure>
+      <figure><img src="static/images/perception-3-look.webp" width="960" height="540" loading="lazy" alt="The multimeter seen by the left wrist camera"><figcaption><strong>3. Fit a box, then look again.</strong> With the known camera pose, the mask becomes an upright box resting on the table. A wrist camera then takes a close-up, and the box is fitted again.</figcaption></figure>
+    </div>
+    <div class="prose">
+      <p>On evaluated layout 0 of T2, the multimeter's box was 4.2 mm off from the top camera and 0.3 mm off after the close-up. Over the first grasps of correctly named parts, the close-up cut the median horizontal error from 4.9 to about 2 mm, but for the orange fuse of T3 the median stayed at 7.4 mm. Empty arms leave the top camera's view before most measurements, and the close-up happens where an arm can reach the view.</p>
+      <p>Some rules are specific to this scene. Containers are found with the phrase "cardboard box", and size distinguishes the bin from the small box. When a word such as "part" matches nothing, "small object" is used instead.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="results">
+  <div class="container is-max-desktop">
+    <div class="prose">
+      <h2 class="title is-3">Results</h2>
+      <p>CaP solved 41 of 60 layouts (68%, interval 56% to 79%) and Dream-1 solved 16 (27%, interval 17% to 39%). Both solved 15 layouts and neither solved 18. Of the 27 layouts that only one method solved, 26 went to CaP (<i>p</i> &lt; 0.001). The difference in success is 42 percentage points, with a 95% interval of 27 to 54 points by Newcombe's score method for paired proportions <a class="cite" href="#ref-29">[29]</a>.</p>
+    </div>
+    <figure class="chart success">
+      <h3>Layouts solved</h3>
+      <p class="legend"><span><i class="d on"></i>Dream-1</span><span><i class="c on"></i>CaP</span><span><b></b>95% Wilson interval</span></p>
+<!-- build:success -->
+<div class="row"><span class="name">T1</span><div><div class="track d" data-tip="Dream-1, T1: 4 of 10 solved (40%), 95% interval 17% to 69%"><span class="lane"><b style="left:16.8%;width:51.9%"></b><i style="left:40.0%"></i></span><span class="value">4/10</span></div><div class="track c" data-tip="CaP, T1: 7 of 10 solved (70%), 95% interval 40% to 89%"><span class="lane"><b style="left:39.7%;width:49.5%"></b><i style="left:70.0%"></i></span><span class="value">7/10</span></div></div></div>
+<div class="row"><span class="name">T2</span><div><div class="track d" data-tip="Dream-1, T2: 8 of 10 solved (80%), 95% interval 49% to 94%"><span class="lane"><b style="left:49.0%;width:45.3%"></b><i style="left:80.0%"></i></span><span class="value">8/10</span></div><div class="track c" data-tip="CaP, T2: 10 of 10 solved (100%), 95% interval 72% to 100%"><span class="lane"><b style="left:72.2%;width:27.8%"></b><i style="left:100.0%"></i></span><span class="value">10/10</span></div></div></div>
+<div class="row"><span class="name">T3</span><div><div class="track d" data-tip="Dream-1, T3: 1 of 10 solved (10%), 95% interval 2% to 40%"><span class="lane"><b style="left:1.8%;width:38.6%"></b><i style="left:10.0%"></i></span><span class="value">1/10</span></div><div class="track c" data-tip="CaP, T3: 9 of 10 solved (90%), 95% interval 60% to 98%"><span class="lane"><b style="left:59.6%;width:38.6%"></b><i style="left:90.0%"></i></span><span class="value">9/10</span></div></div></div>
+<div class="row"><span class="name">T4</span><div><div class="track d" data-tip="Dream-1, T4: 3 of 10 solved (30%), 95% interval 11% to 60%"><span class="lane"><b style="left:10.8%;width:49.5%"></b><i style="left:30.0%"></i></span><span class="value">3/10</span></div><div class="track c" data-tip="CaP, T4: 9 of 10 solved (90%), 95% interval 60% to 98%"><span class="lane"><b style="left:59.6%;width:38.6%"></b><i style="left:90.0%"></i></span><span class="value">9/10</span></div></div></div>
+<div class="row"><span class="name">T5</span><div><div class="track d" data-tip="Dream-1, T5: 0 of 10 solved (0%), 95% interval 0% to 28%"><span class="lane"><b style="left:0.0%;width:27.8%"></b><i style="left:0.0%"></i></span><span class="value">0/10</span></div><div class="track c" data-tip="CaP, T5: 1 of 10 solved (10%), 95% interval 2% to 40%"><span class="lane"><b style="left:1.8%;width:38.6%"></b><i style="left:10.0%"></i></span><span class="value">1/10</span></div></div></div>
+<div class="row"><span class="name">T6</span><div><div class="track d" data-tip="Dream-1, T6: 0 of 10 solved (0%), 95% interval 0% to 28%"><span class="lane"><b style="left:0.0%;width:27.8%"></b><i style="left:0.0%"></i></span><span class="value">0/10</span></div><div class="track c" data-tip="CaP, T6: 5 of 10 solved (50%), 95% interval 24% to 76%"><span class="lane"><b style="left:23.7%;width:52.7%"></b><i style="left:50.0%"></i></span><span class="value">5/10</span></div></div></div>
+<div class="row all"><span class="name">All</span><div><div class="track d" data-tip="Dream-1, All: 16 of 60 solved (27%), 95% interval 17% to 39%"><span class="lane"><b style="left:17.1%;width:21.9%"></b><i style="left:26.7%"></i></span><span class="value">16/60</span></div><div class="track c" data-tip="CaP, All: 41 of 60 solved (68%), 95% interval 56% to 79%"><span class="lane"><b style="left:55.8%;width:22.9%"></b><i style="left:68.3%"></i></span><span class="value">41/60</span></div></div></div>
+<!-- /build:success -->
+      <div class="axis"><span style="left:0">0%</span><span style="left:25%">25%</span><span style="left:50%">50%</span><span style="left:75%">75%</span><span style="left:100%">100%</span></div>
+    </figure>
+    <div class="table-wrap">
+      <table class="data numbers">
+        <caption>Results by task, with 10 layouts per task</caption>
+        <thead>
+          <tr><th scope="col" rowspan="2">Task</th><th scope="colgroup" colspan="2">Solved</th><th scope="colgroup" colspan="2">Only one solved</th><th scope="col" rowspan="2"><i>p</i></th><th scope="colgroup" colspan="2">Mean score</th><th scope="colgroup" colspan="2">Median time (s)</th></tr>
+          <tr><th scope="col">Dream-1</th><th scope="col">CaP</th><th scope="col">Dream-1</th><th scope="col">CaP</th><th scope="col">Dream-1</th><th scope="col">CaP</th><th scope="col">Dream-1</th><th scope="col">CaP</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">T1</th><td>4</td><td>7</td><td>0</td><td>3</td><td>0.250</td><td>0.40</td><td>0.70</td><td>35</td><td>45</td></tr>
+          <tr><th scope="row">T2</th><td>8</td><td>10</td><td>0</td><td>2</td><td>0.500</td><td>0.80</td><td>1.00</td><td>27</td><td>21</td></tr>
+          <tr><th scope="row">T3</th><td>1</td><td>9</td><td>0</td><td>8</td><td>0.008</td><td>0.10</td><td>0.90</td><td>19</td><td>21</td></tr>
+          <tr><th scope="row">T4</th><td>3</td><td>9</td><td>1</td><td>7</td><td>0.070</td><td>0.30</td><td>0.90</td><td>88</td><td>21</td></tr>
+          <tr><th scope="row">T5</th><td>0</td><td>1</td><td>0</td><td>1</td><td>1.000</td><td>0.11</td><td>0.14</td><td>none</td><td>178</td></tr>
+          <tr><th scope="row">T6</th><td>0</td><td>5</td><td>0</td><td>5</td><td>0.063</td><td>0.05</td><td>0.67</td><td>none</td><td>62</td></tr>
+        </tbody>
+        <tfoot><tr><th scope="row">All</th><td>16</td><td>41</td><td>1</td><td>26</td><td>&lt; 0.001</td><td>0.29</td><td>0.72</td><td>35</td><td>21</td></tr></tfoot>
+      </table>
+    </div>
+    <p class="caption"><i>p</i> is the exact two-sided McNemar test on the layouts that only one method solved. Times are medians over the solved layouts. With six tasks, the Bonferroni threshold for a single task is 0.0083.</p>
+    <div class="prose">
+      <p>The gap does not depend on the two multi-part tasks. On T1 to T4 alone, CaP solved 35 of 40 layouts and Dream-1 solved 16 (<i>p</i> &lt; 0.001). With 10 layouts per task, only T3 falls below the threshold for a single task (<i>p</i> = 0.0078). T4 and T6 point the same way without reaching it.</p>
+      <p>Dream-1 did best on T2, with 8 of 10 layouts, one of them in 13.5 s. The size of the multimeter alone does not explain this, because the orange fuse of T3 is almost as long (10.3 against 10.6 cm) and Dream-1 solved T3 once.</p>
+    </div>
+    <figure class="chart times">
+      <h3>Time to success</h3>
+      <p class="legend"><span><i class="d on"></i>Dream-1</span><span><i class="c on"></i>CaP</span><span>One mark per solved layout, with the median on the right</span></p>
+<!-- build:times -->
+<div class="row"><span class="name">T1</span><div><div class="track d"><span class="lane"><i style="left:27.8%" data-tip="Dream-1, T1 layout 1: solved in 23.0 s"></i><i style="left:41.7%" data-tip="Dream-1, T1 layout 2: solved in 34.9 s"></i><i style="left:42.1%" data-tip="Dream-1, T1 layout 4: solved in 35.3 s"></i><i style="left:62.0%" data-tip="Dream-1, T1 layout 7: solved in 64.0 s"></i></span><span class="value">35 s</span></div><div class="track c"><span class="lane"><i style="left:50.1%" data-tip="CaP, T1 layout 1: solved in 44.8 s"></i><i style="left:46.4%" data-tip="CaP, T1 layout 2: solved in 40.1 s"></i><i style="left:53.3%" data-tip="CaP, T1 layout 4: solved in 49.4 s"></i><i style="left:53.9%" data-tip="CaP, T1 layout 5: solved in 50.2 s"></i><i style="left:48.3%" data-tip="CaP, T1 layout 6: solved in 42.5 s"></i><i style="left:33.4%" data-tip="CaP, T1 layout 7: solved in 27.2 s"></i><i style="left:51.8%" data-tip="CaP, T1 layout 8: solved in 47.2 s"></i></span><span class="value">45 s</span></div></div></div>
+<div class="row"><span class="name">T2</span><div><div class="track d"><span class="lane"><i style="left:51.2%" data-tip="Dream-1, T2 layout 0: solved in 46.3 s"></i><i style="left:19.8%" data-tip="Dream-1, T2 layout 1: solved in 18.1 s"></i><i style="left:33.3%" data-tip="Dream-1, T2 layout 3: solved in 27.1 s"></i><i style="left:10.0%" data-tip="Dream-1, T2 layout 4: solved in 13.5 s"></i><i style="left:76.9%" data-tip="Dream-1, T2 layout 5: solved in 100.0 s"></i><i style="left:23.0%" data-tip="Dream-1, T2 layout 7: solved in 19.9 s"></i><i style="left:41.9%" data-tip="Dream-1, T2 layout 8: solved in 35.1 s"></i><i style="left:32.9%" data-tip="Dream-1, T2 layout 9: solved in 26.8 s"></i></span><span class="value">27 s</span></div><div class="track c"><span class="lane"><i style="left:24.4%" data-tip="CaP, T2 layout 0: solved in 20.8 s"></i><i style="left:24.1%" data-tip="CaP, T2 layout 1: solved in 20.6 s"></i><i style="left:24.1%" data-tip="CaP, T2 layout 2: solved in 20.6 s"></i><i style="left:24.1%" data-tip="CaP, T2 layout 3: solved in 20.6 s"></i><i style="left:24.1%" data-tip="CaP, T2 layout 4: solved in 20.6 s"></i><i style="left:24.6%" data-tip="CaP, T2 layout 5: solved in 20.9 s"></i><i style="left:24.1%" data-tip="CaP, T2 layout 6: solved in 20.6 s"></i><i style="left:24.1%" data-tip="CaP, T2 layout 7: solved in 20.6 s"></i><i style="left:24.3%" data-tip="CaP, T2 layout 8: solved in 20.7 s"></i><i style="left:25.1%" data-tip="CaP, T2 layout 9: solved in 21.2 s"></i></span><span class="value">21 s</span></div></div></div>
+<div class="row"><span class="name">T3</span><div><div class="track d"><span class="lane"><i style="left:21.6%" data-tip="Dream-1, T3 layout 6: solved in 19.1 s"></i></span><span class="value">19 s</span></div><div class="track c"><span class="lane"><i style="left:24.1%" data-tip="CaP, T3 layout 0: solved in 20.6 s"></i><i style="left:24.1%" data-tip="CaP, T3 layout 1: solved in 20.6 s"></i><i style="left:24.1%" data-tip="CaP, T3 layout 2: solved in 20.6 s"></i><i style="left:24.1%" data-tip="CaP, T3 layout 3: solved in 20.6 s"></i><i style="left:24.1%" data-tip="CaP, T3 layout 4: solved in 20.6 s"></i><i style="left:24.6%" data-tip="CaP, T3 layout 5: solved in 20.9 s"></i><i style="left:24.1%" data-tip="CaP, T3 layout 6: solved in 20.6 s"></i><i style="left:24.1%" data-tip="CaP, T3 layout 8: solved in 20.6 s"></i><i style="left:24.8%" data-tip="CaP, T3 layout 9: solved in 21.0 s"></i></span><span class="value">21 s</span></div></div></div>
+<div class="row"><span class="name">T4</span><div><div class="track d"><span class="lane"><i style="left:80.9%" data-tip="Dream-1, T4 layout 1: solved in 112.8 s"></i><i style="left:72.6%" data-tip="Dream-1, T4 layout 2: solved in 88.1 s"></i><i style="left:65.5%" data-tip="Dream-1, T4 layout 4: solved in 71.2 s"></i></span><span class="value">88 s</span></div><div class="track c"><span class="lane"><i style="left:24.6%" data-tip="CaP, T4 layout 0: solved in 20.9 s"></i><i style="left:24.4%" data-tip="CaP, T4 layout 1: solved in 20.8 s"></i><i style="left:24.6%" data-tip="CaP, T4 layout 2: solved in 20.9 s"></i><i style="left:24.6%" data-tip="CaP, T4 layout 3: solved in 20.9 s"></i><i style="left:24.9%" data-tip="CaP, T4 layout 5: solved in 21.1 s"></i><i style="left:24.6%" data-tip="CaP, T4 layout 6: solved in 20.9 s"></i><i style="left:50.9%" data-tip="CaP, T4 layout 7: solved in 46.0 s"></i><i style="left:24.6%" data-tip="CaP, T4 layout 8: solved in 20.9 s"></i><i style="left:25.4%" data-tip="CaP, T4 layout 9: solved in 21.4 s"></i></span><span class="value">21 s</span></div></div></div>
+<div class="row"><span class="name">T5</span><div><div class="track d"><span class="lane"></span><span class="value">none</span></div><div class="track c"><span class="lane"><i style="left:96.0%" data-tip="CaP, T5 layout 5: solved in 177.6 s"></i></span><span class="value">178 s</span></div></div></div>
+<div class="row"><span class="name">T6</span><div><div class="track d"><span class="lane"></span><span class="value">none</span></div><div class="track c"><span class="lane"><i style="left:60.4%" data-tip="CaP, T6 layout 0: solved in 61.1 s"></i><i style="left:66.0%" data-tip="CaP, T6 layout 3: solved in 72.3 s"></i><i style="left:70.6%" data-tip="CaP, T6 layout 5: solved in 82.8 s"></i><i style="left:60.7%" data-tip="CaP, T6 layout 7: solved in 61.6 s"></i><i style="left:60.1%" data-tip="CaP, T6 layout 8: solved in 60.6 s"></i></span><span class="value">62 s</span></div></div></div>
+<!-- /build:times -->
+      <div class="axis"><span style="left:0">10 s</span><span style="left:23.1%">20 s</span><span style="left:53.7%">50 s</span><span style="left:76.9%">100 s</span><span style="left:100%">200 s</span></div>
+      <figcaption>The time axis is logarithmic.</figcaption>
+    </figure>
+    <div class="prose">
+      <p>The median time to success was 35 s for Dream-1 and 21 s for CaP, also on the 15 layouts that both solved. Dream-1 was faster in 7 of those 15 (Wilcoxon signed-rank test, <i>p</i> = 0.17), so we claim no difference in speed. Both times include some waiting: Dream-1 holds still for its first 1.6 s, and CaP folds its arms before it looks.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section hero is-light" id="failures">
+  <div class="container is-max-desktop">
+    <div class="prose">
+      <h2 class="title is-3">Why trials failed</h2>
+      <h3>Code as Policies</h3>
+      <p>The log of a CaP trial records every call, its result and the object actually nearest to the returned position. We assigned each of the 19 failed layouts one cause, checked in this order: the program picked a part under another part's name, a part was not found, or the gripper closed on nothing.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="data numbers">
+        <caption>Causes of CaP's 19 failures</caption>
+        <thead><tr><th scope="col">Cause</th><th scope="col">T1</th><th scope="col">T2</th><th scope="col">T3</th><th scope="col">T4</th><th scope="col">T5</th><th scope="col">T6</th><th scope="col">All</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Wrong name (another part matched)</th><td>0</td><td>0</td><td>0</td><td>0</td><td>9</td><td>4</td><td>13</td></tr>
+          <tr><th scope="row">Missing part (nothing matched)</th><td>3</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>4</td></tr>
+          <tr><th scope="row">Empty grasp</th><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>2</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="answers">
+      <figure><img src="static/images/answers-T3.webp" width="900" height="648" loading="lazy" alt="Orange fuse, 0.61, on the orange fuse, and white fuse, 0.45, on the green fuse"><figcaption>T3: "orange fuse" is right, and "white fuse" lands on the green one.</figcaption></figure>
+      <figure><img src="static/images/answers-T5.webp" width="900" height="648" loading="lazy" alt="Battery, 0.70, on the orange fuse"><figcaption>T5: the best match for "battery" is the orange fuse.</figcaption></figure>
+      <figure><img src="static/images/answers-T6.webp" width="900" height="648" loading="lazy" alt="Spark plug, 0.37, and orange fuse, 0.56, both on the orange fuse"><figcaption>T6: "spark plug" and "orange fuse" match the same part.</figcaption></figure>
+      <figure><img src="static/images/answers-T1.webp" width="900" height="648" loading="lazy" alt="No detection on the battery"><figcaption>T1: "battery" matches nothing.</figcaption></figure>
+    </div>
+    <p class="caption">SAM 3.1's top detection for each phrase on development layouts, with its score. Solid outlines are the masks that SAM returned, and dashed boxes are the parts' true positions in the simulator.</p>
+    <div class="prose">
+      <p><strong>Wrong names</strong> account for 13 failures. In all nine failures of T5, a battery went into the bin as a "fuse", and in five of them a fuse also went into the small box as a "battery". In T6, "spark plug" matched the orange fuse in 7 of 10 layouts, in six of them at the first answer. Three of those trials still succeeded: in two, a later call found the real spark plug, and in the third the plug was already in the bin and the mistaken pick brought in the fuse. The other four failed.</p>
+      <p>In all 13 failures, <code>is_inside</code> accepted a wrong part at least once, because it relies on the perception that misled the grasp. In <a href="#trial-name" data-trial="T6-4">one trial of T6</a> the program ended by reporting success with the spark plug still on the table: asked about the "spark plug", the perception answered with the place where the arm had released the fuse. The other three of T6 stopped with an error: the orange fuse in the bin was not found.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="data numbers">
+        <caption>What each name first led to in CaP's trials</caption>
+        <thead><tr><th scope="col">Name</th><th scope="col">Task</th><th scope="col">Names</th><th scope="col">Right</th><th scope="col">Wrong</th><th scope="col">None</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">9-volt battery</th><td>T1</td><td>10</td><td>7</td><td>0</td><td>3</td></tr>
+          <tr><th scope="row">multimeter</th><td>T2, T6</td><td>20</td><td>20</td><td>0</td><td>0</td></tr>
+          <tr><th scope="row">orange fuse</th><td>T3, T6</td><td>18</td><td>15</td><td>0</td><td>3</td></tr>
+          <tr><th scope="row">spark plug</th><td>T6</td><td>10</td><td>4</td><td>6</td><td>0</td></tr>
+          <tr><th scope="row">part (list)</th><td>T4</td><td>67</td><td>34</td><td>0</td><td>33</td></tr>
+          <tr><th scope="row">fuse (list)</th><td>T5</td><td>36</td><td>19</td><td>13</td><td>4</td></tr>
+          <tr><th scope="row">battery (list)</th><td>T5</td><td>38</td><td>14</td><td>19</td><td>5</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">"Right" and "Wrong" say whether the part within 5 cm of the first position is one that the name can mean. "None" means no part there, or no position. The lists are the first that each trial asked for.</p>
+    <div class="prose">
+      <p><strong>Missing parts</strong> account for four failures. In three layouts of T1 the segmenter found no "9-volt battery" in any image, and the program stopped at its first call. In <a href="#trial-name" data-trial="T4-4">one layout of T4</a> the list of parts lacked the relay, the correct answer, and the program put the battery in the bin instead.</p>
+      <p><strong>Empty grasps</strong> account for two failures, both on the orange fuse. The gripper closed on nothing three or four times, with the fuse located 1.3 to 2.2 cm from its true position. Such errors do not always cause failure: other grasps of the same fuse succeeded with errors of 2.2 to 2.7 cm.</p>
+      <p>Correct names alone would not have fixed T5. In six of its nine failures the second battery was never found or was located 5 to 9 cm off. In seven, the gripper held a real battery and at least once failed to deliver it: in five the arm that held it could not reach the small box, and in two it dropped the battery on the way.</p>
+      <h3>Dream-1</h3>
+      <p>Dream-1 does not report what it perceives, so we infer its failures from the scores and videos. This evidence is weaker than CaP's call log.</p>
+      <p><strong>Wrong parts</strong> were in a container at the end of at least 16 failures: five of the six in T1, both in T2, two of seven in T4, one of ten in T5 and six of ten in T6. In one layout of T2 the multimeter was in the bin by 40 s, but so was the battery, and the score was 0.</p>
+      <p><strong>Grasping and carrying</strong> failed in T3: in its nine failures the bin was empty at the end, and in at least eight the right gripper had moved the orange fuse. In <a href="#trial-name" data-trial="T3-0">layout 0</a> it lifted the fuse for about 2 s and dropped it. In at least five, a gripper also reached for the yellow or the green fuse.</p>
+      <p><strong>Stalling</strong> occurred in the multi-part tasks. Six of the 20 trials of T5 and T6 earned partial credit. In <a href="#trial-name" data-trial="T5-0">layout 0 of T5</a>, Dream-1 had three of four parts in place by 100 s and placed nothing in the remaining 380 s, so a longer limit alone would probably not have helped.</p>
+    </div>
+    <figure class="strip" tabindex="0" aria-label="Frames of layout 0 of T5">
+      <div>
+        <span class="d">Dream-1</span>
+        <figure><img src="static/images/t5-0-d-0s.webp" width="400" height="273" loading="lazy" alt="Dream-1 at the start"><figcaption>0 s</figcaption></figure>
+        <figure><img src="static/images/t5-0-d-44s.webp" width="400" height="273" loading="lazy" alt="The orange fuse is in the bin"><figcaption>44 s</figcaption></figure>
+        <figure><img src="static/images/t5-0-d-87s.webp" width="400" height="273" loading="lazy" alt="Both fuses are in the bin"><figcaption>87 s</figcaption></figure>
+        <figure><img src="static/images/t5-0-d-175s.webp" width="400" height="273" loading="lazy" alt="Both fuses are in the bin and one battery is in the small box"><figcaption>175 s</figcaption></figure>
+        <figure><img src="static/images/t5-0-d-305s.webp" width="400" height="273" loading="lazy" alt="No change"><figcaption>305 s</figcaption></figure>
+        <figure><img src="static/images/t5-0-d-480s.webp" width="400" height="273" loading="lazy" alt="No change at the end"><figcaption>480 s</figcaption></figure>
+      </div>
+      <div>
+        <span class="c">CaP</span>
+        <figure><img src="static/images/t5-0-c-0s.webp" width="400" height="273" loading="lazy" alt="CaP at the start"><figcaption>0 s</figcaption></figure>
+        <figure><img src="static/images/t5-0-c-27s.webp" width="400" height="273" loading="lazy" alt="The orange fuse is in the bin"><figcaption>27 s</figcaption></figure>
+        <figure><img src="static/images/t5-0-c-85s.webp" width="400" height="273" loading="lazy" alt="A battery is in the bin with the orange fuse"><figcaption>85 s</figcaption></figure>
+        <figure><img src="static/images/t5-0-c-118s.webp" width="400" height="273" loading="lazy" alt="The orange fuse is in the small box"><figcaption>118 s</figcaption></figure>
+        <figure><img src="static/images/t5-0-c-200s.webp" width="400" height="273" loading="lazy" alt="The orange fuse lies in the small box, and the white fuse is in the bin with the battery"><figcaption>200 s</figcaption></figure>
+        <figure><img src="static/images/t5-0-c-480s.webp" width="400" height="273" loading="lazy" alt="The small box is empty at the end"><figcaption>480 s</figcaption></figure>
+      </div>
+    </figure>
+    <p class="caption">Layout 0 of T5, which neither method solved. Dream-1 puts the orange fuse, the white fuse and one battery in their containers in the first 100 s and never places the last battery. CaP mistakes a battery for a fuse and puts it in the bin (85 s), then mistakes the orange fuse for a battery and moves it to the small box (118 s). The white fuse is the gray part, and the batteries are the two small dark green ones.</p>
+  </div>
+</section>
+
+<section class="section" id="tuning">
+  <div class="container is-max-desktop prose">
+    <h2 class="title is-3">What was tuned, and on which layouts</h2>
+    <p>The evaluated layouts were not held out during development. In a first round on the same reset seeds, Dream-1 solved 7 of 60 layouts and CaP, which then read exact object poses from the simulator, solved 54. After that round we changed the following.</p>
+    <ul>
+      <li><strong>The scene:</strong> we moved the bin closer to the arms, raised the friction, changed the collision shapes and the scoring rule, and rotated the parts at random.</li>
+      <li><strong>Both methods:</strong> we raised the time limits, from 120 to 180 s in T1 to T4 and from 180 s to 480 s in T5 and 360 s in T6, to give Dream-1 enough time.</li>
+      <li><strong>Dream-1:</strong> we executed 16 of its actions per reply instead of 48.</li>
+      <li><strong>CaP:</strong> we corrected how it grips and holds parts, and it now waits until the trial ends, as Dream-1 does, instead of waiting for 5 s.</li>
+    </ul>
+    <p>Before CaP used the cameras on these layouts, we tested its corrected functions on them with exact poses, and it solved all 60.</p>
+    <p>We developed CaP's camera perception after Dream-1's last trial, on layouts from a different seed, with 72 pilot trials over the six tasks. After a pilot of T5 failed, we changed <code>place</code> to put a part back down when its target is out of reach, said so in the prompt, and generated the six programs again, before any camera trial on the evaluated layouts. No pilot trial of T5 succeeded.</p>
+  </div>
+</section>
+
+<section class="section hero is-light" id="limits">
+  <div class="container is-max-desktop prose">
+    <h2 class="title is-3">Limitations</h2>
+    <p>The two methods did not have the same advantages. CaP sees the table at four times Dream-1's resolution in each direction, knows the camera poses, the table height and the robot's kinematics, and uses functions that we wrote and corrected for this scene. In Dream-1's top-camera image, a spark plug is about 3 pixels wide. The 42 points mix all of these differences with the difference in method. Our runs cannot separate them, and they do not show which approach would do better in a scene new to both.</p>
+    <dl>
+      <dt>Layouts</dt>
+      <dd>Failures on the evaluated seeds led to changes in the scene, in CaP's grasping and in Dream-1's settings. New seeds would give a cleaner estimate for both.</dd>
+      <dt>Scene</dt>
+      <dd>The scene suits CaP's grasp, which always comes from above. Our tests checked that, in every layout, an arm could reach each target and the open fingers fit around it. We made no such check for Dream-1. In its favor, the cameras follow its developer's station, and we set the time limits from its own times in the first round.</dd>
+      <dt>Dream-1's input</dt>
+      <dd>The developer's current documentation asks for an overhead image of at least 640 by 360 pixels, because Dream-1 also plans its next step from that image, and says that it plans poorly from smaller ones <a class="cite" href="#ref-28">[28]</a>. The interface accepted our 320 by 176 images in November 2026. That is the size at which the model computes motion, but our results may understate its planning.</dd>
+      <dt>Joint limits</dt>
+      <dd>The simulator clips joint targets to the limits in the arm's model. Clipping changed at least one of Dream-1's targets in 63% of the control steps (11% in T3, 84% in T5), mostly by 0.01 to 0.05 rad. More than 90% of these targets were also outside the limits that the developer asks users to enforce <a class="cite" href="#ref-28">[28]</a>. In T1 to T4, 11 of the 16 solved trials had none, and 5 of the 24 trials with clipping were solved. This does not show that clipping causes failures, because it never began before 28 s and failed trials run longer.</dd>
+      <dt>Rendered images</dt>
+      <dd>Dream-1 sees simulated images here, and we do not know whether its training included any. Its results on a real station could differ in either direction.</dd>
+      <dt>Sample</dt>
+      <dd>We used one scene and one run per layout, although Dream-1's replies and the physics can vary between runs. The 10 layouts of a task are small shifts of one arrangement. The pooled test treats 60 layouts as independent, while the tasks share reset seeds, but the direction holds with coarser units: CaP led on nine of the ten seeds and tied on one (exact sign-flip test, <i>p</i> = 0.004), and led on all six tasks (<i>p</i> = 0.03). <code>dream-1-beta</code> is a hosted beta whose weights may change, and one LLM and one segmenter stand for all of CaP.</dd>
+    </dl>
+  </div>
+</section>
+
+<section class="section" id="questions">
+  <div class="container is-max-desktop prose">
+    <h2 class="title is-3">Questions</h2>
+    <details><summary>Is it fair that CaP sees larger images?</summary>
+      <p>The inputs are not equal, and the gap includes that difference. CaP's segmenter reads 1280 by 720 images. We sent Dream-1 images of 320 by 176 pixels, the size at which it computes motion, and its developer's current documentation asks for a larger overhead image for planning. The next comparison should give both methods the same images.</p></details>
+    <details><summary>Had the language model seen the tasks before it wrote the programs?</summary>
+      <p>It got the instruction and the prompt shown on this page, and neither lists the objects in the scene nor gives results. We did write and correct the functions with these tasks in view, and we generated the programs twice, because a pilot trial led us to change <code>place</code> and its description.</p></details>
+    <details><summary>Why did you not fine-tune Dream-1?</summary>
+      <p>We wanted to compare the two methods without training either for the tasks, so we used the model as its public interface serves it. A fine-tuned model could do better, and our runs cannot say by how much.</p></details>
+    <details><summary>Are ten layouts per task enough?</summary>
+      <p>For a single task, they are not: only T3 falls below the corrected threshold. For the six tasks together, the direction is clear, and it holds when the seeds or the tasks are the units instead of the layouts.</p></details>
+    <details><summary>Why execute 16 of the 48 actions in each reply?</summary>
+      <p>With 16 actions, Dream-1 gets new images every 0.8 s. In the first round we executed all 48, which gave it new images every 2.4 s. The scene and the time limits changed between the rounds too, so our runs do not isolate the effect of this setting.</p></details>
+    <details><summary>Was any trial repeated?</summary>
+      <p>Four Dream-1 trials were, because a client error had stopped them. The reruns used the same layouts and all scored 0. Every other trial ran once.</p></details>
+    <details><summary>What does each method cost to run?</summary>
+      <p>Dream-1 needs a request to a hosted model every 0.8 s of motion, 16,704 requests in all. CaP needed 12 LLM requests in total, six for the programs evaluated and six for the set they replaced, plus a graphics card for the segmenter and the work of writing the functions.</p></details>
+  </div>
+</section>
+
+<section class="section hero is-light" id="related">
+  <div class="container is-max-desktop prose">
+    <h2 class="title is-3">Related work</h2>
+    <h3>Models that output actions</h3>
+    <p>RT-2 <a class="cite" href="#ref-1">[1]</a> and OpenVLA <a class="cite" href="#ref-2">[2]</a> output actions as tokens of a vision-language model. The &pi;<sub>0</sub> model replaces the tokens with a flow-matching head that outputs chunks of continuous actions <a class="cite" href="#ref-3">[3]</a>, and &pi;<sub>0.5</sub> trains such a model jointly on robot data from many homes, web data and subtask labels to generalize to unseen homes <a class="cite" href="#ref-13">[13]</a>. DreamZero, a WAM, builds on a pretrained video diffusion model <a class="cite" href="#ref-4">[4]</a>. Dream-1 belongs to the same family and is served through a public interface <a class="cite" href="#ref-11">[11]</a>.</p>
+    <p>Modest changes to the camera viewpoint or the initial robot state take several VLA models from about 95% to below 30% success on a common benchmark <a class="cite" href="#ref-6">[6]</a>. LIBERO-PRO argues that high scores on the LIBERO benchmark <a class="cite" href="#ref-14">[14]</a> can come from memorized action sequences: success collapses when object positions or the task change, while the motion stays almost the same when the target is replaced or the instruction is corrupted <a class="cite" href="#ref-15">[15]</a>.</p>
+    <h3>Language models that write robot programs</h3>
+    <p>SayCan scores a fixed list of skills with a language model and a learned estimate of whether each can succeed <a class="cite" href="#ref-16">[16]</a>. ProgPrompt <a class="cite" href="#ref-17">[17]</a> and Code as Policies <a class="cite" href="#ref-5">[5]</a> generate programs instead. CaP-X measured how such programs depend on their functions: success fell as the functions became more primitive, and for one model, execution traces and text descriptions of scene changes let programs over primitive functions outperform a single answer over high-level ones <a class="cite" href="#ref-7">[7]</a>. Graph-as-Policy has coding agents build a graph of perception, planning and control nodes and rehearse it in simulation <a class="cite" href="#ref-18">[18]</a>.</p>
+    <p>Other systems keep the model in the loop, as Inner Monologue did with text feedback on success and on the scene <a class="cite" href="#ref-19">[19]</a>. MAESTRO replans after each substep <a class="cite" href="#ref-8">[8]</a>, OpenRUA gives a coding agent a terminal on the robot <a class="cite" href="#ref-20">[20]</a>, and HexaShell gives its agent 14 tools, two of which find objects with SAM 3 <a class="cite" href="#ref-21">[21]</a>, <a class="cite" href="#ref-22">[22]</a>. Two studies measured what the loop adds. With the same tools, programs fixed before the first motion solved 12 of 50 episodes, and agents that decide after each call solved 28 <a class="cite" href="#ref-23">[23]</a>. In VLCP, which reads exact object poses, replanning raised success from 3.5% with a single query to 35.1% <a class="cite" href="#ref-24">[24]</a>. Our CaP has no such loop, so its results do not show what a model in the loop would do on these tasks.</p>
+    <h3>Comparisons of the two</h3>
+    <p>Recent studies that compare both approaches on the same tasks disagree. Code-writing agents outperformed VLA models on six of MAESTRO's eight tabletop tasks <a class="cite" href="#ref-8">[8]</a>, and both VLA models and WAMs in Bagherieh et al. <a class="cite" href="#ref-9">[9]</a>. On long household tasks, one system found the opposite order: under the same LLM planner, the VLA model alone reached 45% success and code alone 16% <a class="cite" href="#ref-10">[10]</a>. In most of these systems a large model keeps deciding during the trial. We follow published advice on policy evaluation and report counts, intervals and failure modes <a class="cite" href="#ref-27">[27]</a>.</p>
+  </div>
+</section>
+
+<section class="section" id="conclusion">
+  <div class="container is-max-desktop prose">
+    <h2 class="title is-3">Conclusion</h2>
+    <p>On six simulated pick-and-place tasks, programs written in advance by an LLM over hand-built functions solved 41 of 60 layouts, and Dream-1, without fine-tuning, solved 16. In 13 of CaP's 19 failures, the image segmenter mistook one part for another. Dream-1 did well only on the multimeter of T2. It failed by adding wrong parts, losing its grasp, or stalling before the last part.</p>
+    <p>Future work should give both methods the same images, at the size that Dream-1's documentation now asks for, and let a model check each name against the image during the trial. A hybrid could let a program decide what to move and leave the grasp to a model such as Dream-1.</p>
+  </div>
+</section>
+
+<section class="section hero is-light" id="references">
+  <div class="container is-max-desktop prose">
+    <h2 class="title is-3">References</h2>
+    <p>Numbered as in the paper.</p>
+    <ol class="refs">
+      <li id="ref-1">B. Zitkovich <em>et al.</em>, “RT-2: Vision-language-action models transfer web knowledge to robotic control,” in <em>Proc. Conf. Robot Learn. (CoRL)</em>, ser. Proc. Mach. Learn. Res., vol. 229, 2023, pp. 2165–2183.</li>
+      <li id="ref-2">M. J. Kim <em>et al.</em>, “OpenVLA: An open-source vision-language-action model,” in <em>Proc. Conf. Robot Learn. (CoRL)</em>, ser. Proc. Mach. Learn. Res., vol. 270, 2025, pp. 2679–2713.</li>
+      <li id="ref-3">K. Black <em>et al.</em>, “π<sub>0</sub>: A vision-language-action flow model for general robot control,” in <em>Proc. Robot.: Sci. Syst. (RSS)</em>, 2025.</li>
+      <li id="ref-4">S. Ye <em>et al.</em>, “World action models are zero-shot policies,” <em>arXiv preprint <a href="https://arxiv.org/abs/2602.15922">arXiv:2602.15922</a></em>, 2026.</li>
+      <li id="ref-5">J. Liang <em>et al.</em>, “Code as Policies: Language model programs for embodied control,” in <em>Proc. IEEE Int. Conf. Robot. Autom. (ICRA)</em>, 2023, pp. 9493–9500.</li>
+      <li id="ref-6">S. Fei <em>et al.</em>, “LIBERO-Plus: A progressive robustness benchmark for visual-language-action models,” in <em>Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR)</em>, 2026, pp. 38325–38334.</li>
+      <li id="ref-7">L. Fu <em>et al.</em>, “CaP-X: A framework for benchmarking and improving coding agents for robot manipulation,” in <em>Proc. Int. Conf. Mach. Learn. (ICML)</em>, ser. Proc. Mach. Learn. Res., vol. 306, 2026, pp. 32155–32212.</li>
+      <li id="ref-8">J. Shi <em>et al.</em>, “MAESTRO: Orchestrating robotics modules with coding agents for zero-shot generalist robots,” in <em>Proc. Conf. Robot Learn. (CoRL)</em>, 2026, <a href="https://arxiv.org/abs/2511.00917">arXiv:2511.00917</a>.</li>
+      <li id="ref-9">O. Bagherieh <em>et al.</em>, “On agentic manipulation policies,” <em>arXiv preprint <a href="https://arxiv.org/abs/2611.09892">arXiv:2611.09892</a></em>, 2026.</li>
+      <li id="ref-10">Y. Sun <em>et al.</em>, “Stage by stage: Coordinating vision-language-action policy and code-as-policy for long-horizon manipulation,” <em>arXiv preprint <a href="https://arxiv.org/abs/2611.35981">arXiv:2611.35981</a></em>, 2026.</li>
+      <li id="ref-11">Dream Labs, “Zero-shot to new robots: Introducing Dream-1,” 2026, accessed: Dec. 25, 2026. [Online]. Available: <a href="https://dreamlabs.ai/research/dream-1/">https://dreamlabs.ai/research/dream-1/</a></li>
+      <li id="ref-12">Robocurve, “Real-world evaluations of physical AI,” 2026, accessed: Dec. 27, 2026. [Online]. Available: <a href="https://robocurve.org/">https://robocurve.org/</a></li>
+      <li id="ref-13">K. Black <em>et al.</em>, “π<sub>0.5</sub>: A vision-language-action model with open-world generalization,” in <em>Proc. Conf. Robot Learn. (CoRL)</em>, ser. Proc. Mach. Learn. Res., vol. 305, 2025, pp. 17–40.</li>
+      <li id="ref-14">B. Liu <em>et al.</em>, “LIBERO: Benchmarking knowledge transfer for lifelong robot learning,” in <em>Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)</em>, vol. 36, 2023, pp. 44776–44791.</li>
+      <li id="ref-15">X. Zhou <em>et al.</em>, “LIBERO-PRO: Towards robust and fair evaluation of vision-language-action models beyond memorization,” <em>arXiv preprint <a href="https://arxiv.org/abs/2510.03827">arXiv:2510.03827</a></em>, 2025.</li>
+      <li id="ref-16">B. Ichter <em>et al.</em>, “Do as I can, not as I say: Grounding language in robotic affordances,” in <em>Proc. Conf. Robot Learn. (CoRL)</em>, ser. Proc. Mach. Learn. Res., vol. 205, 2023, pp. 287–318.</li>
+      <li id="ref-17">I. Singh <em>et al.</em>, “ProgPrompt: Generating situated robot task plans using large language models,” in <em>Proc. IEEE Int. Conf. Robot. Autom. (ICRA)</em>, 2023, pp. 11523–11530.</li>
+      <li id="ref-18">K. Chen <em>et al.</em>, “GaP: A graph-as-policy multi-agent self-learning harness for variational automation tasks,” in <em>Proc. Conf. Robot Learn. (CoRL)</em>, 2026, <a href="https://arxiv.org/abs/2607.05369">arXiv:2607.05369</a>.</li>
+      <li id="ref-19">W. Huang <em>et al.</em>, “Inner monologue: Embodied reasoning through planning with language models,” in <em>Proc. Conf. Robot Learn. (CoRL)</em>, ser. Proc. Mach. Learn. Res., vol. 205, 2023, pp. 1769–1782.</li>
+      <li id="ref-20">Z. Chu <em>et al.</em>, “OpenRUA: Robot-use agents are zero-shot visuomotor policies,” <em>arXiv preprint <a href="https://arxiv.org/abs/2610.02459">arXiv:2610.02459</a></em>, 2026.</li>
+      <li id="ref-21">N. Carion <em>et al.</em>, “SAM 3: Segment anything with concepts,” in <em>Proc. Int. Conf. Learn. Represent. (ICLR)</em>, 2026, pp. 138846–138923.</li>
+      <li id="ref-22">H. Gao <em>et al.</em>, “HexaShell: A universal harness for robot coding agents in simulation and the real world,” <em>arXiv preprint <a href="https://arxiv.org/abs/2610.23479">arXiv:2610.23479</a></em>, 2026.</li>
+      <li id="ref-23">S. Ge <em>et al.</em>, “Make code as policy great again: Frontier agents write, call, and evolve robot tools,” <em>arXiv preprint <a href="https://arxiv.org/abs/2609.39018">arXiv:2609.39018</a></em>, 2026.</li>
+      <li id="ref-24">D. Naouali, M. Wu, C. Wong, A. Puthran, and O. G. Younis, “VLCP: Vision language control policy closed-loop code replanning for robot manipulation,” <em>arXiv preprint <a href="https://arxiv.org/abs/2608.16978">arXiv:2608.16978</a></em>, 2026.</li>
+      <li id="ref-25">NVIDIA Isaac Lab-Arena Contributors, “Isaac Lab-Arena: Composable environment creation and policy evaluation for robotics, version 0.3.1,” 2025, accessed: Dec. 25, 2026. [Online]. Available: <a href="https://github.com/isaac-sim/IsaacLab-Arena">https://github.com/isaac-sim/IsaacLab-Arena</a></li>
+      <li id="ref-26">M. Mittal <em>et al.</em>, “Isaac Lab: A GPU-accelerated simulation framework for multi-modal robot learning,” <em>arXiv preprint <a href="https://arxiv.org/abs/2511.04831">arXiv:2511.04831</a></em>, 2025.</li>
+      <li id="ref-27">H. Kress-Gazit <em>et al.</em>, “Robot learning as an empirical science: Best practices for policy evaluation,” <em>arXiv preprint <a href="https://arxiv.org/abs/2409.09491">arXiv:2409.09491</a></em>, 2024.</li>
+      <li id="ref-28">Dream Labs, “Your own control loop,” Dream Labs Docs, 2026, accessed: Dec. 25, 2026. [Online]. Available: <a href="https://docs.dreamlabs.ai/control-loop/">https://docs.dreamlabs.ai/control-loop/</a></li>
+      <li id="ref-29">R. G. Newcombe, “Improved confidence intervals for the difference between binomial proportions based on paired data,” <em>Statist. Med.</em>, vol. 17, no. 22, pp. 2635–2650, 1998.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="section" id="bibtex">
+  <div class="container is-max-desktop prose">
+    <h2 class="title is-3">BibTeX</h2>
+    <p><button class="copy-bibtex-btn" data-copy="#bibtex-code"><svg class="ico"><use href="#i-copy"/></svg><span>Copy</span></button></p>
+    <pre tabindex="0"><code id="bibtex-code">@unpublished{fachini2026cap,
+  title  = {Code as Policies Versus a World Action Model: A Paired Comparison on Simulated Pick-and-Place},
+  author = {Fachini, Alan R. and Bertol, Douglas Wildgrube and Girardi, Jo{\~a}o Pedro},
+  note   = {Preprint, under review},
+  url    = {https://alanfachini.com/cap-vs-dream/},
+  year   = {2026}
+}</code></pre>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="container is-max-desktop content">
+    <p><strong>Acknowledgments.</strong> This work was supported by the PROMOP graduate scholarship program of UDESC and by FAPESC, through a scholarship in the Atlas da Robótica project. We thank the Parallel and Distributed Processing Laboratory (LabP2D) at UDESC for the computational resources.</p>
+    <p><strong>Use of AI.</strong> Claude Opus 5.5 (Anthropic) wrote the robot programs evaluated here. Claude Opus 5.6 wrote this page and the script that builds it from the trial logs. The paper's Acknowledgment covers the paper itself.</p>
+    <p>This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template">Academic Project Page Template</a>, which was adopted from the <a href="https://nerfies.github.io">Nerfies</a> project page. The code of this page, but not the paper, its text, the images or the videos, is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International License</a>.</p>
+  </div>
+</footer>
+
+<div id="tip" role="status" hidden></div>
+</body>
+</html>
