@@ -779,7 +779,7 @@ items = [<span class="ts">"</span><span class="ts">multimeter</span><span class=
       <dt>Scene</dt>
       <dd>The scene suits CaP's grasp, which always comes from above. Our tests checked that, in every layout, an arm could reach each target and the open fingers fit around it. We made no such check for Dream-1. In its favor, the cameras follow its developer's station, and we set the time limits from its own times in the first round.</dd>
       <dt>Dream-1's input</dt>
-      <dd>The developer's current documentation asks for an overhead image of at least 640 by 360 pixels, because Dream-1 also plans its next step from that image, and says that it plans poorly from smaller ones <a class="cite" href="#ref-28">[28]</a>. The interface accepted our 320 by 176 images in November 2026. That is the size at which the model computes motion, but our results may understate its planning.</dd>
+      <dd>When we ran Dream-1, on November 23, 2026, the documentation of the developer's client gave 320 by 176 pixels as the image size that the model reads <a class="cite" href="#ref-30">[30]</a>. That advice changed in mid-December, after our runs. The documentation now asks for an overhead image of at least 640 by 360 pixels, because Dream-1 also plans its next step from that image, and says that it plans poorly from smaller ones <a class="cite" href="#ref-28">[28]</a>. We did not repeat the trials at the new size, so our results may understate its planning.</dd>
       <dt>Joint limits</dt>
       <dd>The simulator clips joint targets to the limits in the arm's model. Clipping changed at least one of Dream-1's targets in 63% of the control steps (11% in T3, 84% in T5), mostly by 0.01 to 0.05 rad. More than 90% of these targets were also outside the limits that the developer asks users to enforce <a class="cite" href="#ref-28">[28]</a>. In T1 to T4, 11 of the 16 solved trials had none, and 5 of the 24 trials with clipping were solved. This does not show that clipping causes failures, because it never began before 28 s and failed trials run longer.</dd>
       <dt>Rendered images</dt>
@@ -794,7 +794,7 @@ items = [<span class="ts">"</span><span class="ts">multimeter</span><span class=
   <div class="container is-max-desktop prose">
     <h2 class="title is-3">Questions</h2>
     <details><summary>Is it fair that CaP sees larger images?</summary>
-      <p>The inputs are not equal, and the gap includes that difference. CaP's segmenter reads 1280 by 720 images. We sent Dream-1 images of 320 by 176 pixels, the size at which it computes motion, and its developer's current documentation asks for a larger overhead image for planning. The next comparison should give both methods the same images.</p></details>
+      <p>The inputs are not equal, and the gap includes that difference. CaP's segmenter reads 1280 by 720 images. We sent Dream-1 images of 320 by 176 pixels, the size that its developer's documentation gave when we ran the trials, on November 23, 2026. Since mid-December, after our runs, the documentation asks for a larger overhead image for planning. The next comparison should give both methods the same images.</p></details>
     <details><summary>Had the language model seen the tasks before it wrote the programs?</summary>
       <p>It got the instruction and the prompt shown on this page, and neither lists the objects in the scene nor gives results. We did write and correct the functions with these tasks in view, and we generated the programs twice, because a pilot trial led us to change <code>place</code> and its description.</p></details>
     <details><summary>Why did you not fine-tune Dream-1?</summary>
@@ -866,6 +866,7 @@ items = [<span class="ts">"</span><span class="ts">multimeter</span><span class=
       <li id="ref-27">H. Kress-Gazit <em>et al.</em>, “Robot learning as an empirical science: Best practices for policy evaluation,” <em>arXiv preprint <a href="https://arxiv.org/abs/2409.09491">arXiv:2409.09491</a></em>, 2024.</li>
       <li id="ref-28">Dream Labs, “Your own control loop,” Dream Labs Docs, 2026, accessed: Dec. 25, 2026. [Online]. Available: <a href="https://docs.dreamlabs.ai/control-loop/">https://docs.dreamlabs.ai/control-loop/</a></li>
       <li id="ref-29">R. G. Newcombe, “Improved confidence intervals for the difference between binomial proportions based on paired data,” <em>Statist. Med.</em>, vol. 17, no. 22, pp. 2635–2650, 1998.</li>
+      <li id="ref-30">Dream Labs, “dreamlabs-client: README,” GitHub, commit ba8ad98, Nov. 17, 2026. [Online]. Available: <a href="https://github.com/dreamlabs-co/dreamlabs/blob/ba8ad9850d/dream_library/dream_client/README.md?plain=1#L370">https://github.com/dreamlabs-co/dreamlabs</a></li>
     </ol>
   </div>
 </section>
