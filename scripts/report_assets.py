@@ -1,4 +1,4 @@
-"""The class report's assets: tables (CSV) and figures from the evaluated runs, their logs, videos and captures.
+"""Tables (CSV) and figures from the evaluated runs, their logs, videos and captures.
 
     uv run --with matplotlib python scripts/report_assets.py --out <folder> [--only tables,station,...] [--dry-run]
 
@@ -434,7 +434,6 @@ def tables(out: Path) -> None:
     station_table(out)
     sam_table(out)
     pilots_table(out)
-    round1_table(out)
 
 
 @cache
@@ -792,20 +791,6 @@ def pilots_table(out: Path) -> None:
                 g[(r["tag"], r["seed"])].append(r["success"] == "True")
         rows += [[task, tag, seed, len(v), sum(v)] for (tag, seed), v in sorted(g.items())]
     write_csv(out, "cap_vision_pilots.csv", ["task", "tag", "seed", "trials", "solved"], rows)
-
-
-def round1_table(out: Path) -> None:
-    rows = []
-    for task in TASKS:
-        path = ROOT / "backup" / "v1" / "tasks" / task / "results.csv"
-        if not path.exists():
-            continue
-        g = defaultdict(list)
-        with open(path, newline="") as f:
-            for r in csv.DictReader(f):
-                g[(r["condition"], r["tag"], r["seed"])].append(r["success"] == "True")
-        rows += [[task, c, t, s, len(v), sum(v)] for (c, t, s), v in sorted(g.items())]
-    write_csv(out, "round1.csv", ["task", "condition", "tag", "seed", "trials", "solved"], rows)
 
 
 # -- the CaP programs --------------------------------------------------------------------------------------------------

@@ -1,3 +1,6 @@
+# The two parts marked "from yam_arena" are the same as in yam-isaac-lab-arena's inspect_embodiment.py. Most of that
+# repository is ported from YAM-inspect-Isaac by Thomas Pierson. Neither has a licence yet, so the MIT licence of this
+# one does not cover those parts. The README has the links.
 """Inspect Robots embodiment ``yam_mujoco``: the bimanual YAM and a task file's scene in MuJoCo, on this Mac.
 
     inspect-robots run --task phd_cap ... --embodiment yam_mujoco -E task=demo.py --policy yam_scripted
@@ -275,6 +278,7 @@ class YamMujocoEmbodiment(EmbodimentBase):
         """yam_arena's scoring: success() must hold for SUCCESS_HOLD_S, distance() and score() go in ``info``."""
         task = self.task
         states = self.object_states()
+        # from yam_arena, to the end of the method
         info: dict[str, Any] = {}
         success = False
         if task.success is not None:
@@ -306,6 +310,7 @@ class YamMujocoEmbodiment(EmbodimentBase):
         for side in ARMS:
             grip = float(np.clip(d.qpos[self._finger_q[side]].mean() / FINGER_OPEN, 0.0, 1.0))
             per_arm.append(np.append(d.qpos[self._arm_q[side]].astype(np.float64), grip))
+        # from yam_arena, to the end of the method
         return Observation(
             images=images,
             state={STATE_KEY: pack(*per_arm)},

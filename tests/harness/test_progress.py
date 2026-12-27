@@ -7,7 +7,7 @@ import os
 
 from phd_cap.harness import progress
 
-# 7 trials ended and the 8th running, as T1-dream's snapshot had them on 15/11.
+# 7 trials ended and the 8th running, as a snapshot of T1-dream had them in the first round (November 15, 2026).
 REASONS = ["success", "max_steps", "max_steps", "success", "max_steps", "success", "success", None]
 
 

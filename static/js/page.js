@@ -1,5 +1,5 @@
 // The page's behavior: contents menu, copy button, program tabs, chart tooltips and the trial explorer.
-// The trials come from trials.js (window.RUNS), which build.py writes from the runs' logs.
+// The trials come from trials.js (window.RUNS), which paper/build_page.py writes from the runs' logs.
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];

@@ -1,4 +1,4 @@
-"""Camera captures of a task's layouts, for building and checking the vision perception (Phase 6). Runs on the instance.
+"""Camera captures of a task's layouts, for building and checking the vision perception. Runs on the instance.
 
     python -m phd_cap.harness.capture tasks/T1/task.py --out ~/captures [--seed 1] [--epochs 5]
         [--width 1280 --height 720] [--hold 10] [--probes] [--looks] [--surveys]
