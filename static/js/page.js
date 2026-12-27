@@ -1,4 +1,4 @@
-// The page's behavior: contents menu, copy buttons, program tabs, chart tooltips and the trial explorer.
+// The page's behavior: contents menu, copy button, program tabs, chart tooltips and the trial explorer.
 // The trials come from trials.js (window.RUNS), which build.py writes from the runs' logs.
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -23,16 +23,14 @@ const up = $(".scroll-to-top");
 up.addEventListener("click", () => window.scrollTo({ top: 0 }));
 addEventListener("scroll", () => up.classList.toggle("visible", scrollY > 600), { passive: true });
 
-// -- copy buttons: data-copy is the selector of what they copy
+// -- copy button: data-copy is the selector of what it copies
 
 for (const button of $$("[data-copy]")) {
   const label = $("span", button);
   const before = label.textContent;
   button.addEventListener("click", async () => {
-    // data-gap: the line breaks after a part of the prompt, which the page does not show
-    const text = $$(button.dataset.copy).map((el) => el.textContent + "\n".repeat(el.dataset.gap ?? 0)).join("");
     try {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText($(button.dataset.copy).textContent);
       label.textContent = "Copied";
     } catch {
       label.textContent = "Could not copy";

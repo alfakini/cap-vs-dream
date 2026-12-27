@@ -250,12 +250,11 @@
           <li>The results of any trial</li>
         </ul>
       </div>
-      <p><button class="copy-bibtex-btn" data-copy=".prompt-text"><svg class="ico"><use href="#i-copy"/></svg><span>Copy the prompt</span></button></p>
     </div>
 <!-- build:prompt -->
 <!-- 920 words -->
 <section class="prompt-part"><h3>Rules</h3><p>What a program may do, and which way the axes point.</p>
-<pre tabindex="0"><code class="prompt-text" data-gap="1">You write a short Python program that makes a robot do what an instruction says. The robot has two arms over a
+<pre tabindex="0"><code>You write a short Python program that makes a robot do what an instruction says. The robot has two arms over a
 table. The program runs once, from the top, with the functions below already in scope: do not import anything, and do
 not use `open`, `getattr`, `exec`, `eval`, `.format` (write f-strings instead) or names that start with an underscore.
 `np` (NumPy) is in scope too.
@@ -273,14 +272,14 @@ not use `open`, `getattr`, `exec`, `eval`, `.format` (write f-strings instead) o
 
 Answer with the program only, in one ```python block, with comments where they help.</code></pre></section>
 <section class="prompt-part"><h3>Cameras</h3><p>What changes when positions are measured instead of known.</p>
-<pre tabindex="0"><code class="prompt-text" data-gap="2">- The robot sees the table through cameras, so what `locate` and `objects` return is measured, not known: a position
+<pre tabindex="0"><code>- The robot sees the table through cameras, so what `locate` and `objects` return is measured, not known: a position
   can be off by a centimetre or two, an object hidden behind an arm may not be found (`locate` then raises an error,
   which ends the program), and `objects(kind)` can miss an object or give one too many. Check the goal at the end and
   retry what failed, rather than trusting that a motion worked.
 - When `place` returns "unreachable", the robot has put the object back down where `pick` lifted it, so the hand is
   empty again and the next `pick` can go ahead.</code></pre></section>
 <section class="prompt-part"><h3>Functions</h3><p>The signature and description of each function, taken from the code.</p>
-<pre tabindex="0"><code class="prompt-text" data-gap="2">In scope:
+<pre tabindex="0"><code>In scope:
 
 ```python
 <span class="tk">class</span> Located:
@@ -308,7 +307,7 @@ Answer with the program only, in one ```python block, with comments where they h
     <span class="ts">"""Whether the object called ``name`` is inside the one called ``container``: its centre is over the container's footprint and below its top."""</span>
 ```</code></pre></section>
 <section class="prompt-part"><h3>Examples</h3><p>Three programs for a desk scene that shares no object with the tasks.</p>
-<pre tabindex="0"><code class="prompt-text" data-gap="0">Examples:
+<pre tabindex="0"><code>Examples:
 
 ```python
 <span class="tc"># Instruction: Put every marker in the mug.</span>
