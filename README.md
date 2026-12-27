@@ -1,6 +1,6 @@
 # Code as Policies Versus a World Action Model
 
-Project page of "Code as Policies Versus a World Action Model: A Paired Comparison on Simulated Pick-and-Place", by Alan R. Fachini (UDESC and Zion Robotics), Douglas Wildgrube Bertol (UDESC) and João Pedro Girardi (UDESC).
+Project page of "Code as Policies Versus a World Action Model: A Paired Comparison on Simulated Pick-and-Place", by Alan R. Fachini (UDESC and Zion Robotics), João Pedro Girardi (UDESC) and Douglas Wildgrube Bertol (UDESC).
 
 - Page: https://alanfachini.com/cap-vs-dream/
 - Paper: [static/pdfs/paper.pdf](static/pdfs/paper.pdf)
