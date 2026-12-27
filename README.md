@@ -22,9 +22,8 @@ Dream-1 is a world action model: it maps camera images and an instruction to joi
 | `src/phd_cap/assets/` | The SimReady props the tasks use (Git LFS), so no run downloads anything |
 | `tasks/experiments.toml` | The tasks (T1 to T6, variants of one scene) and the conditions (policies) |
 | `tasks/T1/` | T1, the 9-volt battery into the picking bin with four blocks as distractors: `task.py` (run by every condition), `demo.py` (the scripted demo), the CaP programs (`cap_oracle.py`, `cap_vision.py`), `results.csv` (one row per trial), `logs/` (not committed) |
-| `scripts/` | Running on the instance: `sync.sh`, `run.sh`, `pull.sh`, and helpers |
+| `scripts/` | Running the experiments, on the instance or locally |
 | `tests/` | Offline tests. `test_boundaries.py` runs the import contracts in `pyproject.toml` |
-| `PLAN.md`, `REPORT.md` | The working plan, and the threats to validity in full |
 | `index.html`, `static/` | The project page. GitHub Pages serves them from here |
 | `paper/` | The paper's LaTeX source and figures, and `build_page.py`, which makes the page's generated parts |
 
@@ -32,36 +31,83 @@ Dream-1 is a world action model: it maps camera images and an instruction to joi
 
 | Condition | `--policy` | `-P` | `--embodiment` |
 |---|---|---|---|
-| Scripted demo (reference) | `yam_scripted` | | `yam_arena`, `object_jitter=0` |
-| Dream-1 | `dream` | `model=dreamlabs/dream-1-beta record=false` | `yam_arena` |
-| CaP-oracle | `cap` | `perception=oracle` | `yam_arena_rec` |
-| CaP-vision | `cap` | `perception=vision` | `yam_arena_rec` |
+| Scripted demo (`demo`), a reference | `yam_scripted` | | `yam_arena`, `object_jitter=0` |
+| Dream-1 (`dream`) | `dream` | `model=dreamlabs/dream-1-beta record=false rows_per_request=16` | `yam_arena` |
+| CaP-oracle (`cap`) | `cap` | `perception=oracle` | `yam_arena_rec` |
+| CaP-vision (`cap_vision`) | `cap` | `perception=vision` | `yam_arena_rec` |
 
 Dream-1 runs on the stock embodiment. The paper compares Dream-1 with CaP-vision. CaP-oracle only checked the setup.
 
 ## Setup
 
-The props take about 400 MB. `GIT_LFS_SKIP_SMUDGE=1 git clone ...` leaves them out, for reading the code only.
+On a Mac, with [Homebrew](https://brew.sh) and [uv](https://docs.astral.sh/uv/):
 
 ```bash
+brew install git-lfs gum jq ffmpeg
 git lfs install && git lfs pull
-uv sync
-uv run pytest
+uv sync           # Python 3.12, the development tools and MuJoCo
+uv run pytest     # offline: no simulator on a GPU, no API key
 ```
+
+The props take about 400 MB on disk. `GIT_LFS_SKIP_SMUDGE=1 git clone ...` leaves them out, for reading the code only.
+
+## What runs where, and what it costs
+
+| | Runs on | Needs | Costs |
+|---|---|---|---|
+| Tests | this machine | nothing else | free |
+| `scripts/analysis.sh` | this machine | the runs' logs | free |
+| `scripts/local.sh`, the scripted demo only | this machine, in MuJoCo | nothing else | free |
+| `phd-cap gen`, Claude writes a task's program | this machine | `ANTHROPIC_API_KEY` | Claude API |
+| `scripts/run.sh`, the paper's trials | a GPU instance, in Isaac Lab-Arena | the instance, and Dream-1's credentials for `dream` | the instance, billed by the hour, and for 10 `dream` trials up to 2,230 Dream-1 requests (T1 to T4), 4,480 (T6) or 5,980 (T5) |
+
+- **Settings:** copy `.env.example` to `.env`. It holds the API key and `BREV_INSTANCE`, the name of the [Brev](https://brev.nvidia.com) instance. The scripts also need Brev's command line tool, `brev`, logged in: it writes the ssh alias they use.
+- **The instance:** it needs an NVIDIA RTX GPU and [yam-isaac-lab-arena](https://github.com/kairosiann/yam-isaac-lab-arena) installed. The scripts expect it in `/data/IsaacLab-Arena`, a path written in `scripts/lib.sh` and `scripts/remote-run.sh`.
+- **Dream-1:** its client reads its own credentials, from `~/.dreamlabs/credentials` on the instance. The run also needs `inspect-robots-live` there, or `live_view = false` in `tasks/experiments.toml`.
+- **SAM 3.1:** CaP-vision asks a local service, which `scripts/sam3.sh setup` and `start` prepare. Its checkpoint is gated on Hugging Face, so setup needs `HUGGINGFACE_API_KEY` in `.env`.
+- MuJoCo's contacts are not PhysX's. A local run checks the code, not the success rate, and never goes into `results.csv`.
 
 ## Running a condition
 
+A run is a task and a condition: `T1 dream`, `T3 cap_vision`.
+
 ```bash
+scripts/local.sh T1 demo --viewer      # the scripted demo in MuJoCo, watched live
 scripts/run.sh T1 dream --dry-run      # the exact command, nothing runs
-scripts/run.sh T1 dream                # asks first: 10 trials, up to 500 Dream-1 requests
-scripts/watch.sh T1 dream              # its trial reports in the browser, also while it runs
-scripts/pull.sh T1 dream               # the videos, into tasks/T1/logs/dream/videos/
-scripts/analysis.sh T1                 # every run of T1 again, into tasks/T1/results.csv
+scripts/run.sh T1 dream --tag mine     # asks first: 10 trials, up to 2,230 Dream-1 requests
+scripts/watch.sh T1 dream --tag mine   # its trial reports in the browser, also while it runs
+scripts/pull.sh T1 dream --tag mine    # the videos, into tasks/T1/logs/dream-mine/videos/
+scripts/analysis.sh T1 dream --tag mine   # its rows of tasks/T1/results.csv again
 ```
 
-`run.sh` pulls the run's logs into `tasks/T1/logs/dream/` and updates `tasks/T1/results.csv` when the run ends.
+When a run ends, `run.sh` pulls its logs into `tasks/T1/logs/dream-mine/` and updates `tasks/T1/results.csv`, replacing the rows with the same condition and tag. Without a `--tag`, those are the paper's rows. Every script prints its options with `--help`.
 
-Conventions and spending rules: [AGENTS.md](AGENTS.md).
+| Script | |
+|---|---|
+| `run.sh`, `local.sh` | One run on the instance, or the scripted demo in MuJoCo |
+| `watch.sh`, `pull.sh`, `run-sheet.sh` | Follow a run, copy its log and videos, make contact sheets of its trials |
+| `analysis.sh` | Logs to `results.csv` and `tasks/report.html` |
+| `sync.sh`, `remote-run.sh` | Copy the repository to the instance, run a detached job there. `run.sh` calls both |
+| `sam3.sh` | The SAM 3.1 service |
+| `capture.sh`, `overlay.py`, `vision_benchmark.py` | Camera frames of development layouts, the objects' boxes drawn on them, and how well SAM 3.1 finds each part |
+| `vendor_simready.py` | Copy SimReady props into `phd_cap.assets` |
+| `report_assets.py` | Tables and figures from the logs. The paper's and the page's scripts use its readers |
+
+The trial logs are not in the repository, so `analysis.sh`, `report_assets.py`, `paper/figures/make_figures.py` and most of `paper/build_page.py` run only where they are.
+
+## Results and names
+
+- `tasks/<task>/results.csv` has one row per trial. The paper counts the untagged `dream` and `cap_vision` runs with seed 0, and a `retry` trial in place of each of the four Dream-1 trials that errored: those have `scored` False and no `task_score`. `status` is the whole run's, not the trial's.
+- A trial is the run and its epoch, counted from 0: `T1-dream-e0` is the first. The epoch and the seed give the layout, so `e0` is the same layout for Dream-1 and CaP.
+- Seed 0 has the evaluated layouts. They were not held out: a first round on them led to changes in the scene and in both methods' settings, as the paper says. The camera perception was developed on seed 1, and `capture.sh` refuses seed 0.
+- Claude wrote each program through `phd-cap gen`, before its runs. The camera programs were generated a second time after a pilot, and `tasks/<task>/gen/` keeps the requests and answers of both. No run calls the language model.
+
+## Rules the code keeps
+
+- `cap` sees the world only through `cap.perception`, which `oracle` and `vision` implement. `vision` never reaches the simulator, so exact object states cannot leak into it. The contracts are in `pyproject.toml` (`[tool.importlinter]`), and `uv run lint-imports` and the tests check them.
+- Every condition of a task runs with the same flags, from `tasks/experiments.toml`, except what a condition overrides there.
+- A task file is loaded by path and its sha256 is the task's revision, so each one carries its own copy of the bin and the scoring helpers.
+- Pushing to `main` publishes the project page. Its files are plain git, since GitHub Pages does not serve Git LFS. `paper/build_page.py` generates the text between its `build:` comments.
 
 ## Credits and licences
 

@@ -45,7 +45,7 @@ FIGURE_LABEL = {**CONDITIONS, "cap": "CaP oracle (reference)"}  # categorical sl
 SLOTS = ("#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300")
 INK, MUTED, GRID = "#0b0b0b", "#52514e", "#d9d8d4"
 BACKING = {"boxstyle": "square,pad=0.15", "fc": "white", "ec": "none", "alpha": 0.85}  # behind a label a line crosses
-AXIS = {  # what each task varies, from PLAN.md (phase 5)
+AXIS = {  # what each task varies
     "T1": "baseline",
     "T2": "unseen object",
     "T3": "attribute (colour)",
