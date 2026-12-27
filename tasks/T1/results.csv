@@ -1,0 +1,46 @@
+task,condition,tag,log,policy,seed,epoch,task_score,scored,success,termination,status,environment_revision,instruction,seconds,stage,cause,perception_error,perception_detail
+T1,cap,,T1-cap_39db48cc.json,cap,0,0,1.0,True,True,success,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,11.15,place,,,
+T1,cap,,T1-cap_39db48cc.json,cap,0,1,1.0,True,True,success,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,11.05,place,,,
+T1,cap,,T1-cap_39db48cc.json,cap,0,2,1.0,True,True,success,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,11.0,place,,,
+T1,cap,,T1-cap_39db48cc.json,cap,0,3,1.0,True,True,success,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,11.3,place,,,
+T1,cap,,T1-cap_39db48cc.json,cap,0,4,1.0,True,True,success,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,11.0,place,,,
+T1,cap,,T1-cap_39db48cc.json,cap,0,5,1.0,True,True,success,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,11.4,place,,,
+T1,cap,,T1-cap_39db48cc.json,cap,0,6,1.0,True,True,success,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,11.2,place,,,
+T1,cap,,T1-cap_39db48cc.json,cap,0,7,1.0,True,True,success,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,11.1,place,,,
+T1,cap,,T1-cap_39db48cc.json,cap,0,8,1.0,True,True,success,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,11.0,place,,,
+T1,cap,,T1-cap_39db48cc.json,cap,0,9,1.0,True,True,success,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,11.05,place,,,
+T1,cap_vision,,T1-cap_vision_b55752a1.json,cap,0,0,0.0,True,False,max_steps,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,180.0,none,perception,missed,nothing found for '9-volt battery'
+T1,cap_vision,,T1-cap_vision_b55752a1.json,cap,0,1,1.0,True,True,success,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,44.8,place,,,
+T1,cap_vision,,T1-cap_vision_b55752a1.json,cap,0,2,1.0,True,True,success,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,40.15,place,,,
+T1,cap_vision,,T1-cap_vision_b55752a1.json,cap,0,3,0.0,True,False,max_steps,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,180.0,none,perception,missed,nothing found for '9-volt battery'
+T1,cap_vision,,T1-cap_vision_b55752a1.json,cap,0,4,1.0,True,True,success,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,49.4,place,,,
+T1,cap_vision,,T1-cap_vision_b55752a1.json,cap,0,5,1.0,True,True,success,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,50.2,place,,,
+T1,cap_vision,,T1-cap_vision_b55752a1.json,cap,0,6,1.0,True,True,success,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,42.5,place,,,
+T1,cap_vision,,T1-cap_vision_b55752a1.json,cap,0,7,1.0,True,True,success,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,27.25,place,,,
+T1,cap_vision,,T1-cap_vision_b55752a1.json,cap,0,8,1.0,True,True,success,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,47.25,place,,,
+T1,cap_vision,,T1-cap_vision_b55752a1.json,cap,0,9,0.0,True,False,max_steps,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,180.0,none,perception,missed,nothing found for '9-volt battery'
+T1,cap_vision,dev,T1-cap_vision-dev_6141746f.json,cap,1,0,1.0,True,True,success,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,17.75,place,,,
+T1,cap_vision,dev,T1-cap_vision-dev_6141746f.json,cap,1,1,1.0,True,True,success,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,12.95,place,,,
+T1,cap_vision,dev,T1-cap_vision-dev_6141746f.json,cap,1,2,1.0,True,True,success,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,32.65,place,,,
+T1,cap_vision,dev3,T1-cap_vision-dev3_8dbb420a.json,cap,1,0,1.0,True,True,success,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,17.75,place,,,
+T1,cap_vision,dev3,T1-cap_vision-dev3_8dbb420a.json,cap,1,1,1.0,True,True,success,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,12.95,place,,,
+T1,cap_vision,dev3,T1-cap_vision-dev3_8dbb420a.json,cap,1,2,0.0,True,False,max_steps,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,180.0,none,perception,unrecorded,"no object called '9-volt battery' in the cameras, also from close by"
+T1,cap_vision,dev5,T1-cap_vision-dev5_38f6515c.json,cap,1,0,0.0,True,False,max_steps,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,180.0,none,perception,unrecorded,"no object called '9-volt battery' in the cameras, also from close by"
+T1,cap_vision,dev5,T1-cap_vision-dev5_38f6515c.json,cap,1,1,0.0,True,False,max_steps,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,180.0,none,perception,unrecorded,"no object called '9-volt battery' in the cameras, also from close by"
+T1,cap_vision,dev5,T1-cap_vision-dev5_38f6515c.json,cap,1,2,0.0,True,False,max_steps,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,180.0,none,perception,unrecorded,"no object called '9-volt battery' in the cameras, also from close by"
+T1,cap_vision,dev5b,T1-cap_vision-dev5b_f575a307.json,cap,1,0,1.0,True,True,success,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,21.1,place,,,
+T1,cap_vision,dev5b,T1-cap_vision-dev5b_f575a307.json,cap,1,1,1.0,True,True,success,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,27.05,place,,,
+T1,cap_vision,dev5b,T1-cap_vision-dev5b_f575a307.json,cap,1,2,1.0,True,True,success,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,47.15,place,,,
+T1,cap_vision,dev7,T1-cap_vision-dev7_6f7cc320.json,cap,1,0,1.0,True,True,success,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,21.1,place,,,
+T1,cap_vision,dev7,T1-cap_vision-dev7_6f7cc320.json,cap,1,1,1.0,True,True,success,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,27.05,place,,,
+T1,cap_vision,dev7,T1-cap_vision-dev7_6f7cc320.json,cap,1,2,1.0,True,True,success,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,47.15,place,,,
+T1,dream,,T1-dream_7ccf0775.json,dream,0,0,0.0,True,False,max_steps,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,180.0,,,,
+T1,dream,,T1-dream_7ccf0775.json,dream,0,1,1.0,True,True,success,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,23.0,,,,
+T1,dream,,T1-dream_7ccf0775.json,dream,0,2,1.0,True,True,success,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,34.9,,,,
+T1,dream,,T1-dream_7ccf0775.json,dream,0,3,0.0,True,False,max_steps,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,180.0,,,,
+T1,dream,,T1-dream_7ccf0775.json,dream,0,4,1.0,True,True,success,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,35.3,,,,
+T1,dream,,T1-dream_7ccf0775.json,dream,0,5,0.0,True,False,max_steps,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,180.0,,,,
+T1,dream,,T1-dream_7ccf0775.json,dream,0,6,0.0,True,False,max_steps,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,180.0,,,,
+T1,dream,,T1-dream_7ccf0775.json,dream,0,7,1.0,True,True,success,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,63.95,,,,
+T1,dream,,T1-dream_7ccf0775.json,dream,0,8,0.0,True,False,max_steps,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,180.0,,,,
+T1,dream,,T1-dream_7ccf0775.json,dream,0,9,0.0,True,False,max_steps,success,90e9eac5c20f,Put the 9-volt battery in the cardboard picking bin.,180.0,,,,

@@ -1,0 +1,92 @@
+# The experiments: the tasks (T1 to T6, variants of one scene) and the conditions (policies) run on each.
+#
+# phd_cap.harness.experiments turns a (task, condition) into one inspect-robots command. A run's settings are
+# [defaults], then the task's, then the condition's, then the command line's (--epochs, --seed, --steps). Every
+# condition of a task therefore runs with the same flags, except what a condition overrides on purpose.
+# Task and condition names use letters, digits and "_" (no "-"). A dream condition always asks before spending.
+
+[defaults]
+embodiment = "yam_arena"
+scorer = "task_score"
+max_steps = 3600  # 3 minutes at 20 Hz: Dream-1 takes 51 to 115 s for one part (round 1), so about 120 s a part
+epochs = 10       # one layout per epoch: inspect-robots derives each epoch's seed from --seed and the epoch
+seed = 0
+
+[defaults.embodiment_args]
+object_jitter = 0.03  # m, yam_arena's default: each loose object shifts up to 3 cm in x and y per layout
+control_hz = 20       # what Dream-1 expects
+cam_width = 320
+cam_height = 176
+
+# -- tasks -------------------------------------------------------------------------------------------------------------
+
+[tasks.T1]
+title = "9-volt battery into the picking bin, four blocks as distractors"
+file = "tasks/T1/task.py"
+instruction = "Put the 9-volt battery in the cardboard picking bin."
+
+[tasks.T2]
+title = "pocket multimeter into the picking bin, a battery, a fuse and a spark plug as distractors"
+file = "tasks/T2/task.py"
+instruction = "Put the multimeter in the cardboard picking bin."
+
+[tasks.T3]
+title = "orange fuse into the picking bin, a green, a yellow and a white fuse as distractors"
+file = "tasks/T3/task.py"
+instruction = "Put the orange fuse in the cardboard picking bin."
+
+[tasks.T4]
+title = "the part closest to the bin (a fuse relay) into it, a battery, a multimeter and a spark plug farther away"
+file = "tasks/T4/task.py"
+instruction = "Put the part closest to the bin in the bin."
+
+[tasks.T5]
+title = "two fuses into the picking bin and two batteries into a small box beside it"
+file = "tasks/T5/task.py"
+instruction = "Put the fuses in the bin and the batteries in the small box."
+max_steps = 9600  # 8 minutes: four parts at Dream-1's 120 s a part
+
+[tasks.T6]
+title = "a multimeter, a spark plug and an orange fuse into the picking bin, a relay and a battery as distractors"
+file = "tasks/T6/task.py"
+instruction = "Put the multimeter, the spark plug and the orange fuse in the bin."
+max_steps = 7200  # 6 minutes: three parts at Dream-1's 120 s a part
+
+# -- conditions --------------------------------------------------------------------------------------------------------
+
+[conditions.dream]
+policy = "dream"
+dotenv = true     # load ~/.env on the instance
+live_view = true  # through inspect-robots-live, which also streams Dream-1's frames to Dream's Live View
+[conditions.dream.policy_args]
+model = "dreamlabs/dream-1-beta"
+record = false  # upload nothing to the Dream account
+rows_per_request = 16  # play 16 rows (0.8 s) of each chunk, then ask again with fresh frames (default 48)
+
+[conditions.demo]
+policy = "yam_scripted"  # the open-loop demo: a reference, only on the fixed layout
+file = "demo.py"         # the task plus its demo(), in the task's folder
+max_steps = 600
+epochs = 1
+[conditions.demo.embodiment_args]
+object_jitter = 0
+
+[conditions.cap]
+policy = "cap"                 # the program Claude wrote (phd-cap gen), frozen and reviewed, on the oracle's perception
+embodiment = "yam_arena_rec"   # the stock embodiment plus a record of the objects, which the oracle reads
+[conditions.cap.policy_args]
+program = "cap_oracle.py"      # relative to the task's folder, like its task file
+hold_s = inf                   # the policy holds still from the program's end to the episode's: the parts get as long
+                               # to settle as Dream-1's do, and a success is held whenever they come to rest
+
+[conditions.cap_vision]
+policy = "cap"                 # the program Claude wrote for the cameras (phd-cap gen --perception vision), on the
+embodiment = "yam_arena_rec"   # vision perception: SAM 3.1 masks of the top and wrist cameras (scripts/sam3.sh start)
+[conditions.cap_vision.embodiment_args]
+frame_width = 1280             # on purpose, unlike the other conditions: CaP's cameras at 1280x720, where Dream-1's
+frame_height = 720             # observations are 320x176, so it is not compared with Dream-1 on equal images
+[conditions.cap_vision.policy_args]
+program = "cap_vision.py"
+perception = "vision"
+hold_s = inf
+think_s = 300                  # s of wall time a program may take between motions: SAM and the fits take a while

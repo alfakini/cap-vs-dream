@@ -1,0 +1,37 @@
+# Secrets
+.env
+
+# Runs pulled from the instance (logs, videos, contact sheets): large. Results go to tasks/<task>/results.csv
+tasks/*/logs/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+# macOS
+.DS_Store
+
+# Runs in MuJoCo on this Mac (scripts/local.sh): logs, frames and videos, never results
+tasks/*/logs-mujoco/
+
+# The report scripts/analysis.sh regenerates from results.csv on every run
+tasks/report.html
+
+# Rounds of runs set aside by scripts/archive.sh: large, and scripts/sync.sh must not send them
+/backup/
+
+# Claude Code's local settings and worktrees: this Mac's only, and scripts/sync.sh must not send them
+/.claude/
+
+# Camera captures of development layouts for the vision perception (phd_cap.harness.capture): large, never results
+/captures/
+
+# LaTeX's output. The PDF with the authors' names is static/pdfs/paper.pdf (paper/build_page.py)
+/paper/main.*
+!/paper/main.tex

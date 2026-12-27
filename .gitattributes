@@ -1,0 +1,4 @@
+# Vendored SimReady props (src/phd_cap/assets): binaries in Git LFS. The text layers (.usda, .mdl) and the manifest
+# stay in plain git, so their diffs show.
+src/phd_cap/assets/simready/**/*.png filter=lfs diff=lfs merge=lfs -text
+src/phd_cap/assets/simready/**/*.usd filter=lfs diff=lfs merge=lfs -text

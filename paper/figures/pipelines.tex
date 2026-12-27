@@ -1,0 +1,40 @@
+% The two policies, at the paper's text width. Drawn in TikZ so that its labels use the paper's font (8 pt).
+\begin{tikzpicture}[
+    x=1mm, y=1mm, font=\footnotesize,
+    box/.style={draw=black!55, line width=0.5pt, rounded corners=1.2mm, fill=white, align=center, inner sep=1mm},
+    dream/.style={box, draw=dreamblue, fill=dreamblue!8},
+    code/.style={box, draw=capgreen!80!black, fill=capgreen!9},
+    flow/.style={-{Latex[length=1.6mm]}, line width=0.6pt, black!70},
+    back/.style={flow, densely dashed},
+    note/.style={font=\footnotesize\itshape, text=black!75}]
+  % bands: what happens before the trials and during one
+  \fill[black!4] (0,-0.5) rectangle (97,25);
+  \node[note, anchor=south west] at (0.6,-0.6) {Before the trials, once per task};
+  % Dream-1
+  \node[anchor=west, font=\footnotesize\bfseries] at (0,42.5) {(a) Dream-1};
+  \node[dream, minimum width=40mm, minimum height=11mm] (din) at (47,35)
+    {Instruction, joint and gripper state,\\images at 320\by 176};
+  \node[dream, minimum width=24mm, minimum height=11mm] (dmodel) at (91,35) {\textbf{Dream-1}\\one hosted model};
+  \node[dream, minimum width=30mm, minimum height=11mm] (dout) at (128,35) {a chunk of 48 actions,\\the first 16 are executed};
+  % Code as Policies
+  \node[anchor=west, font=\footnotesize\bfseries] at (0,27.2) {(b) CaP vision};
+  \node[code, minimum width=20mm, minimum height=17mm] (prompt) at (10.6,14) {Instruction,\\six docstrings,\\three examples};
+  \node[code, minimum width=15mm, minimum height=17mm] (llm) at (32.6,14) {\textbf{LLM}\\one answer};
+  \node[code, minimum width=48mm, minimum height=17mm, align=left, font=\ttfamily\footnotesize] (prog) at (70.4,14)
+    {for kind, box in jobs:\\\ for x in objects(kind):\\\ \ if not is\_inside(x, box):\\\ \ \ pick(x); place(box)};
+  \node[code, minimum width=34mm, minimum height=9mm] (skills) at (121,18) {\textbf{Six functions}: arm, grip and\\path by inverse kinematics};
+  \node[code, minimum width=34mm, minimum height=9mm] (sam) at (121,5) {\textbf{SAM 3.1}: name to mask to box,\\top and wrist images, 1280\by 720};
+  % the shared simulator
+  \node[box, fill=black!7, minimum width=21mm, minimum height=42mm] (sim) at (169,20.5)
+    {\textbf{Isaac}\\\textbf{Lab-Arena}\\[1mm]two YAM arms,\\three cameras,\\20 Hz control\\[1mm]same layouts,\\same score};
+  \draw[flow] (din) -- (dmodel);
+  \draw[flow] (dmodel) -- (dout);
+  \draw[flow] (dout.east) -- (dout.east -| sim.west);
+  \draw[back] (sim.west |- 0,28.2) -- node[note, below=-0.4mm, pos=0.36] {new images every 0.8 s} (47,28.2) -- (din.south);
+  \draw[flow] (prompt) -- (llm);
+  \draw[flow] (llm) -- (prog);
+  \draw[flow] (prog.east |- skills) -- (skills.west);
+  \draw[flow] (skills.east) -- (skills.east -| sim.west);
+  \draw[back] (sim.west |- sam) -- (sam.east);
+  \draw[flow, <->, >={Latex[length=1.6mm]}] (sam.north) -- node[note, right] {names, positions} (skills.south);
+\end{tikzpicture}

@@ -1,0 +1,176 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "phd-cap"
+version = "0.1.0"
+description = "Code as Policies and Dream-1 on the bimanual I2RT YAM in Isaac Lab-Arena: CaP, its oracle and vision perception, the shared harness and the analysis."
+readme = "README.md"
+# Isaac Lab-Arena's venv on Brev is Python 3.12, and this package is installed into it.
+requires-python = ">=3.12,<3.13"
+# Production dependencies arrive with the phases that need them. Ask before adding one.
+dependencies = [
+    "anthropic>=2.10.0",
+    "opencv-python-headless>=4.10",
+    "pandas>=3.1.1",
+    "pydantic>=2.14.3",
+    "scipy>=1.18.1",
+]
+
+# The task plugin: `inspect-robots run --task phd_cap -T name=T1 ...` (phd_cap.harness.task).
+[project.entry-points."inspect_robots.tasks"]
+phd_cap = "phd_cap.harness.task:phd_cap_task"
+
+# The embodiments: the local simulator (yam_arena's contract in MuJoCo, on this Mac: phd_cap.harness.mujoco) and the
+# one that records the objects for CaP (phd_cap.harness.embodiment).
+[project.entry-points."inspect_robots.embodiments"]
+yam_mujoco = "phd_cap.harness.mujoco.embodiment:yam_mujoco_embodiment"
+yam_arena_rec = "phd_cap.harness.embodiment:yam_arena_rec_embodiment"
+
+# The CaP policy (phd_cap.plugins wires it to the oracle).
+[project.entry-points."inspect_robots.policies"]
+cap = "phd_cap.plugins:cap_policy"
+
+# `phd-cap gen <task>`: the model writes a task's CaP program (phd_cap.gen).
+[project.scripts]
+phd-cap = "phd_cap.gen:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"phd_cap.assets" = ["simready/**/*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+# A CaP program calls primitives it does not define: the sandbox puts them in scope.
+"tasks/*/cap_*.py" = ["F821"]
+"src/phd_cap/cap/examples/*.py" = ["F821"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["phd_cap"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+# importlib: test files in different folders may share a name (tests/tasks/T1/test_task.py, T2, ...).
+# On every core (pytest-xdist): about 15 s against 60 s in one process, which is `-n 0` (for --pdb, or to time a test).
+# Without the plugin (the instance's Arena venv) tests/conftest.py takes the two options and the run is in one process.
+addopts = "-ra --strict-markers --import-mode=importlib --numprocesses=auto --dist=worksteal"
+
+# Which package may import which: checked by import-linter (`uv run lint-imports`, and tests/test_boundaries.py).
+# yam_arena is a root package so its modules can be told apart: actions, embodiment, inspect_embodiment, robot and
+# scene build or hold the simulation, and runtime reads its state. The others are plain Python (rig, ik and urdf too:
+# station imports them). The simulator is the top-level packages of Isaac Sim, Isaac Lab, Omniverse and USD (isaac*,
+# omni, carb, pxr), and MuJoCo, which runs the same scenes on this Mac (phd_cap.harness.mujoco). Contracts check
+# indirect imports too, except where a package reaches the simulator through the harness on purpose.
+[tool.importlinter]
+root_packages = ["phd_cap", "yam_arena"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "cap, vision, analysis and assets never reach the simulator, even indirectly"
+type = "forbidden"
+source_modules = ["phd_cap.cap", "phd_cap.vision", "phd_cap.analysis", "phd_cap.assets"]
+forbidden_modules = [
+    "isaaclab", "isaaclab_arena", "isaaclab_assets", "isaaclab_rl", "isaaclab_tasks", "isaacsim", "omni", "carb", "pxr",
+    "mujoco",
+    "yam_arena.actions", "yam_arena.embodiment", "yam_arena.inspect_embodiment", "yam_arena.robot", "yam_arena.runtime",
+    "yam_arena.scene", "yam_arena.analysis", "yam_arena.checks", "yam_arena.scoring", "yam_arena.scripted",
+]
+
+[[tool.importlinter.contracts]]
+name = "cap sees the world only through cap.perception"
+type = "forbidden"
+source_modules = ["phd_cap.cap"]
+forbidden_modules = ["phd_cap.oracle", "phd_cap.vision", "phd_cap.harness", "phd_cap.analysis", "phd_cap.assets"]
+
+[[tool.importlinter.contracts]]
+name = "oracle reads the simulator only through the harness"
+type = "forbidden"
+source_modules = ["phd_cap.oracle"]
+forbidden_modules = [
+    "phd_cap.cap", "phd_cap.vision", "phd_cap.analysis", "phd_cap.assets",
+    "yam_arena.actions", "yam_arena.analysis", "yam_arena.checks", "yam_arena.demo", "yam_arena.embodiment",
+    "yam_arena.ik", "yam_arena.inspect_embodiment", "yam_arena.rig", "yam_arena.robot", "yam_arena.runtime",
+    "yam_arena.scene", "yam_arena.scoring", "yam_arena.scripted", "yam_arena.station", "yam_arena.urdf",
+    "isaaclab", "isaaclab_arena", "pxr",
+    "isaaclab_assets", "isaaclab_rl", "isaaclab_tasks", "isaacsim", "omni", "carb", "mujoco",
+]
+# "**" leaves out the package itself, so the package and its modules are listed apart, and so is perception's inside.
+ignore_imports = [
+    "phd_cap.oracle -> phd_cap.cap.perception", "phd_cap.oracle -> phd_cap.cap.perception.**",
+    "phd_cap.oracle.** -> phd_cap.cap.perception", "phd_cap.oracle.** -> phd_cap.cap.perception.**",
+]
+unmatched_ignore_imports_alerting = "none"
+allow_indirect_imports = true  # the harness it reads through touches the simulator
+
+[[tool.importlinter.contracts]]
+name = "vision sees only camera images"
+type = "forbidden"
+source_modules = ["phd_cap.vision"]
+forbidden_modules = [
+    "phd_cap.cap", "phd_cap.oracle", "phd_cap.harness", "phd_cap.analysis", "phd_cap.assets",
+    "yam_arena.demo", "yam_arena.task_file",
+]
+ignore_imports = [
+    "phd_cap.vision -> phd_cap.cap.perception", "phd_cap.vision -> phd_cap.cap.perception.**",
+    "phd_cap.vision.** -> phd_cap.cap.perception", "phd_cap.vision.** -> phd_cap.cap.perception.**",
+]
+unmatched_ignore_imports_alerting = "none"
+
+[[tool.importlinter.contracts]]
+name = "the harness knows nothing about CaP or its perceptions"
+type = "forbidden"
+source_modules = ["phd_cap.harness"]
+forbidden_modules = ["phd_cap.cap", "phd_cap.oracle", "phd_cap.vision", "phd_cap.analysis"]
+
+[[tool.importlinter.contracts]]
+name = "analysis reads logs and run names"
+type = "forbidden"
+source_modules = ["phd_cap.analysis"]
+forbidden_modules = [
+    "phd_cap.cap", "phd_cap.oracle", "phd_cap.vision", "phd_cap.assets", "phd_cap.harness.simready",
+    "yam_arena.demo", "yam_arena.ik", "yam_arena.rig", "yam_arena.station", "yam_arena.urdf",
+]
+
+[[tool.importlinter.contracts]]
+name = "assets are files: the standard library only"
+type = "forbidden"
+source_modules = ["phd_cap.assets"]
+forbidden_modules = [
+    "phd_cap.cap", "phd_cap.oracle", "phd_cap.vision", "phd_cap.harness", "phd_cap.analysis", "yam_arena",
+]
+
+[tool.uv]
+# `uv sync` installs both on this Mac. The instance installs phd-cap into Arena's venv with --no-deps, so neither
+# group reaches it.
+default-groups = ["dev", "mujoco"]
+
+[tool.uv.sources]
+yam-arena = { git = "https://github.com/kairosiann/yam-isaac-lab-arena", rev = "bd62771e60320433893bd1d2df0fc79b5ddcd6d1" }
+
+[dependency-groups]
+dev = [
+    "huggingface-hub>=2.4.0",
+    "import-linter>=2.16",
+    "pytest>=9.2.0",
+    "pytest-xdist>=3.8.0",
+    "ruff>=0.17.5",
+    "yam-arena",
+]
+# The local simulator (phd_cap.harness.mujoco): runs on this Mac, never on the instance. usd-core, coacd and Pillow
+# turn the vendored SimReady props into MuJoCo meshes on first use (phd_cap.harness.mujoco.meshes).
+mujoco = [
+    "coacd>=1.0.14",
+    "mujoco>=3.3",
+    "pillow>=13.0.0",
+    "usd-core>=26.11",
+]

@@ -1,0 +1,351 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage{newfloat}
+\DeclareFloatingEnvironment[name=Listing,placement=tb]{listing}
+\newcommand{\cut}{[\ldots]}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{dreamblue}{HTML}{2A78D6}
+\definecolor{capgreen}{HTML}{1BAF7A}
+\newcommand{\fn}[1]{\texttt{#1}}
+\newcommand{\by}{\,$\times$\,}
+\graphicspath{{figures/}}
+
+% Double-blind review: the PDF metadata names no author, and holds no dates, because they include the time zone.
+\pdfinfoomitdate=1
+\pdfinfo{/Title (Code as Policies Versus a World Action Model: A Paired Comparison on Simulated Pick-and-Place) /Author () /Subject () /Keywords ()}
+
+\begin{document}
+\bstctlcite{BSTcontrol}
+
+\title{Code as Policies Versus a World Action Model: A~Paired~Comparison on Simulated Pick-and-Place}
+
+% This version is anonymous: it names no author, affiliation, funder or repository.
+% For the camera-ready version, replace the block below. The call asks for names without ordinals (1st, 2nd).
+%
+% \author{\IEEEauthorblockN{Given Name Surname}
+% \IEEEauthorblockA{\textit{Department} \\
+% \textit{University}\\
+% City, Country \\
+% email or ORCID}
+% \and
+% \IEEEauthorblockN{Given Name Surname}
+% \IEEEauthorblockA{\textit{Department} \\
+% \textit{University}\\
+% City, Country \\
+% email or ORCID}
+% }
+\author{\IEEEauthorblockN{Anonymous Authors}
+\IEEEauthorblockA{Submitted for double-blind review}}
+
+\maketitle
+
+\begin{abstract}
+A robot can turn an instruction into motion with a model that maps camera images to joint targets, or with a program that a language model writes over hand-built functions. We compare one method of each kind on the same simulated two-arm station, with the same layouts and the same scoring rule. Dream-1 is a World Action Model that we call through its public interface, without fine-tuning. In our version of Code as Policies (CaP), a large language model writes one Python program per task before any trial, and the Segment Anything Model (SAM) 3.1 finds the objects in the camera images. On six pick-and-place tasks with 10 randomized layouts each, CaP solved 41 of 60 layouts and Dream-1 solved 16. Only CaP solved 26 of the layouts, and only Dream-1 solved one. In 13 of CaP's 19 failures, the image segmenter mistook one part for another, and the program's own check, which relies on the same perception, accepted the wrong part. Dream-1 never completed a multi-part task, and in at least 16 of its 44 failures a wrong part ended up in a container.
+\end{abstract}
+
+\begin{IEEEkeywords}
+code generation, computer vision and scene perception, dexterous manipulation, machine learning, vision-language-action models
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Vision-language-action (VLA) models learn to map instructions and camera images to robot actions by training a vision-language model on robot demonstrations \cite{zitkovich2023rt2,kim2024openvla,black2024pi0}. World Action Models (WAMs) learn to predict future video together with the actions \cite{ye2026wam}. Code as Policies (CaP) takes another route: a large language model (LLM) writes a program that calls perception and control functions, and no policy is trained for the task \cite{liang2023cap}.
+
+Modest changes to the camera viewpoint or the initial robot state take several VLA models from about 95\% to below 30\% success on a common benchmark \cite{fei2025liberoplus}. Generated programs depend on the functions they call: in CaP-X, success fell as these became more primitive~\cite{fu2026capx}.
+
+Recent studies that compare both approaches on the same tasks disagree. Code-writing agents outperformed VLA models on six of MAESTRO's eight tabletop tasks \cite{shi2026maestro}, and both VLA models and WAMs in Bagherieh \emph{et al.} \cite{bagherieh2026amp}. On long household tasks, one system found the opposite order: under the same LLM planner, the VLA model alone reached 45\% success and code alone 16\% \cite{sun2026stage}. In most of these systems a large model keeps deciding during the trial. We study a variant that calls the LLM only once per task, before any trial, and compare it with Dream-1, a commercial WAM trained on the same arms that we simulate~\cite{dreamlabs2026dream1}. When we ran it, in November 2026, Dream-1 had the highest score of the three VLA models and WAMs tested on RoboDojo-RC, a real-robot benchmark that uses the same arms \cite{robocurve2026evals}.
+
+This paper contributes:
+\begin{itemize}
+\item a paired comparison of the two methods on six pick-and-place tasks, 60 layouts in total, with one simulator, one scoring rule and exact tests (Section~\ref{sec:results});
+\item a failure analysis that checks each of CaP's perception results against the simulator state, to separate naming errors from grasping errors (Section~\ref{sec:failures});
+\item an account of what was tuned for each method, and on which layouts, so that readers can judge how general the gap is (Sections~\ref{sec:effort} and~\ref{sec:discussion}).
+\end{itemize}
+
+\section{Related Work}
+
+\subsection{Models That Output Actions}
+
+RT-2 \cite{zitkovich2023rt2} and OpenVLA \cite{kim2024openvla} output actions as tokens of a vision-language model. The $\pi_0$ model replaces the tokens with a flow-matching head that outputs chunks of continuous actions \cite{black2024pi0}, and $\pi_{0.5}$ trains such a model jointly on robot data from many homes, web data and subtask labels to generalize to unseen homes \cite{pi2025pi05}. DreamZero, a WAM, builds on a pretrained video diffusion model \cite{ye2026wam}. Dream-1 belongs to the same family and is served through a public interface \cite{dreamlabs2026dream1}. LIBERO-PRO argues that high scores on the LIBERO benchmark \cite{liu2023libero} can come from memorized action sequences: success collapses when object positions or the task change, while the motion stays almost the same when the target is replaced or the instruction is corrupted \cite{zhou2025liberopro}.
+
+\subsection{Language Models That Write Robot Programs}
+
+SayCan scores a fixed list of skills with a language model and a learned estimate of whether each can succeed \cite{ichter2023saycan}. ProgPrompt \cite{singh2023progprompt} and Code as Policies \cite{liang2023cap} generate programs instead. CaP-X measured how such programs depend on their functions, and found, for one model, that execution traces and text descriptions of scene changes let programs over primitive functions outperform a single answer over high-level ones~\cite{fu2026capx}. Graph-as-Policy has coding agents build a graph of perception, planning and control nodes and rehearse it in simulation \cite{chen2026gap}.
+
+Other systems keep the model in the loop, as Inner Monologue did with text feedback on success and on the scene \cite{huang2023inner}. MAESTRO replans after each substep \cite{shi2026maestro}, OpenRUA gives a coding agent a terminal on the robot \cite{chu2026openrua}, and HexaShell gives its agent 14 tools, two of which find objects with the Segment Anything Model (SAM)~3 \cite{carion2026sam3,gao2026hexashell}. Two studies measured what the loop adds. With the same tools, programs fixed before the first motion solved 12 of 50 episodes, and agents that decide after each call solved 28 \cite{ge2026urai}. In VLCP, which reads exact object poses, replanning raised success from 3.5\% with a single query to 35.1\% \cite{naouali2026vlcp}. Our CaP has no such loop, so its results do not show what a model in the loop would do on these tasks.
+
+\section{Tasks and Protocol}
+
+\subsection{Station}
+
+We simulate a station with two I2RT YAM arms, each with six degrees of freedom, in Isaac Lab-Arena \cite{nvidia2026arena}, which runs on Isaac Lab \cite{mittal2025isaaclab}. The arms stand 0.61~m apart on a table 1.30~m wide and 1.10~m deep. Control runs at 20~Hz, and each action holds 14 targets: six joints and one gripper per arm. A fixed top camera looks down from 0.94~m above the table, and each arm has a wrist camera. Camera poses and intrinsics follow the calibrated station of Dream-1's developer.
+
+A cardboard bin, 27.5~cm wide and 22.7~cm deep, stands between the arms. The parts come from NVIDIA's SimReady library: a 9-volt battery, a multimeter at 0.6 scale, four automotive fuses, a relay and a spark plug. We raised their friction, corrected their masses, and gave the target fuses and the spark plug of T6 box-shaped collision geometry so that they can be gripped and come to rest.
+
+\subsection{Tasks and Scoring}
+
+Table~\ref{tab:tasks} lists the six tasks and Fig.~\ref{fig:tasks} shows one layout of each. T1 asks for a battery among four colored blocks. T2 changes the object, T3 asks for a color, and T4 for a spatial relation: on every layout, the relay is at least 7~cm nearer to the bin than any other part. T5 sorts two fuses and two batteries into two containers, and T6 puts three named parts in the bin. The target's size and place and the distractors change along with the instruction, so a difference between two tasks has more than one possible cause. In T3, for example, the target is also the largest fuse.
+
+\begin{table}[tb]
+\caption{Tasks, Instructions and Time Limits}
+\label{tab:tasks}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{48mm}>{\raggedright\arraybackslash}p{19mm}r@{}}
+\toprule
+\textbf{Task} & \textbf{Instruction} & \textbf{Asks for} & \textbf{Limit} \\
+\midrule
+T1 & Put the 9-volt battery in the cardboard picking bin. & an object & 180 s \\
+T2 & Put the multimeter in the cardboard picking bin. & another object & 180 s \\
+T3 & Put the orange fuse in the cardboard picking bin. & a color & 180 s \\
+T4 & Put the part closest to the bin in the bin. & a relation & 180 s \\
+T5 & Put the fuses in the bin and the batteries in the small box. & two categories & 480 s \\
+T6 & Put the multimeter, the spark plug and the orange fuse in the bin. & three objects & 360 s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\columnwidth]{tasks.pdf}
+\caption{One development layout of each task, cropped from the top camera. T5 adds a small box to the right of the bin.}
+\label{fig:tasks}
+\end{figure}
+
+A trial ends in success once the goal holds for 1~s, or in failure at the time limit. Each trial also gets a score, read at its end. In T1 to T4 the score is 1 when the target is released and at rest in the bin, and 0.5 when it is inside but moving or held. In T5 and T6 it is 1 when all parts are in place, and otherwise half the fraction in place. In every task a wrong part in or over a container, or any part off the table, sets the score to 0.
+
+\subsection{Protocol}
+\label{sec:protocol}
+
+Each task has 10 layouts, whose reset seeds derive from one base seed and are the same in every task. A layout shifts each part by up to 3~cm along each table axis and rotates it, for most parts by any angle. Both methods ran the same layouts once each, 120 trials in all, so their trials are paired. The simulation pauses while either method computes, so latency does not count against the time limit.
+
+Following published advice on policy evaluation \cite{kressgazit2024empirical}, we report counts, intervals and failure modes. Success rates have 95\% Wilson intervals, and we compare the methods with the exact two-sided McNemar test, which uses only the layouts that one method solved and the other did not. With six tasks, the Bonferroni threshold for a single task is $0.05/6 = 0.0083$.
+
+Four Dream-1 trials, three in T5 and one in T6, stopped on a client error when the model returned a gripper value just outside its range. We widened the tolerance and reran those layouts. We report the reruns, which all scored 0.
+
+We call our version of CaP, which finds the objects in the camera images, CaP vision.
+
+\section{Two Policies}
+
+\begin{figure*}[tb]
+\centering
+\input{figures/pipelines.tex}
+\caption{The two policies on the same simulator. (a)~Dream-1 receives new images every 16 control steps. (b)~In CaP vision, an LLM writes the program before the trials, and during a trial the program calls functions that find objects with SAM 3.1 and move the arms. The code is abridged from the program for T5.}
+\label{fig:pipelines}
+\end{figure*}
+
+\subsection{Dream-1}
+
+We call the model \fn{dream-1-beta} through its public interface, with no fine-tuning [Fig.~\ref{fig:pipelines}(a)]. All its trials ran on November 23, 2026 (UTC). Each request carries the instruction, the joint and gripper states, and the last nine images of each camera, 0.2~s apart, at 320\by 176 pixels. The reply is a chunk of 48 actions. We execute the first 16 at 20~Hz, which takes 0.8~s, and query again. The developer's own loop also executes actions at 20~Hz, slower than the 30~Hz of the training data, and by default uses 30 actions of each reply \cite{dreamlabs2026docs}. The 60 trials took 16,704 requests, with a median round trip of 0.40~s.
+
+\subsection{Code as Policies}
+
+\begin{listing}[tb]
+\caption{Excerpts from the system prompt, the same for all six tasks. The user message is the task's instruction. \cut{} marks a cut.}
+\label{lst:prompt}
+\vspace{3pt}\hrule\vspace{2pt}
+{\footnotesize\raggedright You write a short Python program that makes a robot do what an instruction says. \cut\par
+-- \cut{} You are given no list of the scene's objects: when the instruction speaks of a kind (\textquotedbl every marker\textquotedbl), ask \fn{objects(kind)} for their names. Never write coordinates, heights or arm names of your own: take a position from \fn{locate} \cut\par
+-- \cut{} Retry a few times, at most, and use \fn{print} to say what failed.\par
+-- Check that the instruction's goal holds at the end \cut\par
+-- The robot sees the table through cameras, so what \fn{locate} and \fn{objects} return is measured, not known: \cut{} \fn{objects(kind)} can miss an object or give one too many. Check the goal at the end and retry what failed, rather than trusting that a motion worked.\par}
+\vspace{2pt}\hrule
+\end{listing}
+
+We used Claude Opus 5.5, at its high-effort setting, to write one program per task [Fig.~\ref{fig:pipelines}(b)]. The system prompt (Listing~\ref{lst:prompt}) includes instructions, documentation for six functions, three examples from an unrelated desk scene, two paragraphs on what changes when the robot sees through cameras, and a few rules. It does not list the scene's objects. Each program came from a single request of about 2,100 input and 600 output tokens. A static check rejects imports and file access, and a dry run on three layouts without physics confirms that the program runs, though not that it solves the task. No LLM is called while the robot moves.
+
+The program can list the objects of a kind (\fn{objects}), locate an object (\fn{locate}), check whether it is in a container (\fn{is\_inside}), and move it (\fn{pick}, \fn{place} and \fn{move}). The motion functions set the grasp, across the part's narrow side, and the carry height, and use inverse kinematics to choose an arm and a release point within reach. A failed motion returns a reason, such as an empty grasp, and the program decides whether to retry. All programs retry, and three loop over names. Only the one for T4 does arithmetic, to find the part nearest the bin.
+
+\subsection{Perception for Code as Policies}
+
+Each name in the program becomes a text prompt for SAM 3.1, a later checkpoint of SAM 3 \cite{carion2026sam3}. The model runs on the 1280\by 720 top-camera image and on a 4\by 4 grid of overlapping tiles, without which it missed the 9-volt battery. A named part needs a score of at least 0.3. With the known camera poses, each mask becomes an upright box resting on the table. Empty arms leave the top camera's view before most measurements, and a wrist camera takes a close-up before each grasp where the arm can reach the view. Over the first grasps of correctly named parts, the close-up cut the median horizontal error from 4.9 to about 2~mm, but for the orange fuse of T3 the median stayed at 7.4~mm.
+
+Some rules are specific to this scene. Containers are found with the phrase ``cardboard box'', and size distinguishes the bin from the small box. When a word such as ``part'' matches nothing, ``small object'' is used instead.
+
+\subsection{What Was Tuned, and on Which Layouts}
+\label{sec:effort}
+
+The evaluated layouts were not held out during development. In a first round on the same reset seeds, Dream-1 solved 7 of 60 layouts and CaP, which then read exact object poses from the simulator, solved 54. After that round we moved the bin closer to the arms, raised the friction, changed the collision shapes and the scoring rule, and corrected how CaP grips and holds parts. CaP also now waits until the trial ends, as Dream-1 does, instead of waiting for 5~s. To give Dream-1 enough time, we raised the limits for both methods, from 120 to 180~s in T1 to T4 and from 180~s to 480~s in T5 and 360~s in T6, and we executed 16 of its actions per reply instead of 48. The second round, reported here, also rotated the parts at random. Before CaP used the cameras on these layouts, we tested its corrected functions on them with exact poses, and it solved all 60.
+
+We developed CaP's camera perception after Dream-1's last trial, on layouts from a different seed, with 72 pilot trials over the six tasks. After a pilot of T5 failed, we changed \fn{place} to put a part back down when its target is out of reach, said so in the prompt, and generated the six programs again, before any camera trial on the evaluated layouts. No pilot trial of T5 succeeded.
+
+\section{Results}
+\label{sec:results}
+
+\begin{table}[tb]
+\caption{Results by Task, With 10 Layouts per Task}
+\label{tab:results}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccccw{c}{7mm}w{c}{8mm}w{c}{8mm}@{}}
+\toprule
+ & \multicolumn{2}{c}{\textbf{Solved}} & \multicolumn{2}{c}{\textbf{Only one}} & & \multicolumn{2}{c}{\textbf{Mean score}} & \multicolumn{2}{c}{\textbf{Time (s)}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){7-8}\cmidrule(l){9-10}
+\textbf{Task} & \textbf{D-1} & \textbf{CaP} & \textbf{D-1} & \textbf{CaP} & \textbf{\textit{p}} & \textbf{D-1} & \textbf{CaP} & \textbf{D-1} & \textbf{CaP} \\
+\midrule
+T1 & 4 & 7 & 0 & 3 & 0.250 & 0.40 & 0.70 & 35 & 45 \\
+T2 & 8 & 10 & 0 & 2 & 0.500 & 0.80 & 1.00 & 27 & 21 \\
+T3 & 1 & 9 & 0 & 8 & 0.008 & 0.10 & 0.90 & 19 & 21 \\
+T4 & 3 & 9 & 1 & 7 & 0.070 & 0.30 & 0.90 & 88 & 21 \\
+T5 & 0 & 1 & 0 & 1 & 1.000 & 0.11 & 0.14 & -- & 178 \\
+T6 & 0 & 5 & 0 & 5 & 0.063 & 0.05 & 0.67 & -- & 62 \\
+\midrule
+All & 16 & 41 & 1 & 26 & $<$0.001 & 0.29 & 0.72 & 35 & 21 \\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+\parbox{\columnwidth}{\footnotesize D-1 is Dream-1 and CaP is CaP vision. ``Only one'' counts the layouts that one method solved and the other did not, and \textit{p} is the exact McNemar test on them. Times are medians over the solved layouts.}
+\end{table}
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\columnwidth]{success.pdf}
+\caption{Success rates with 95\% Wilson intervals (10 layouts per task, 60 overall).}
+\label{fig:success}
+\end{figure}
+
+CaP vision solved 41 of 60 layouts (68\%, interval 56\% to 79\%) and Dream-1 solved 16 (27\%, interval 17\% to 39\%), as Table~\ref{tab:results} and Fig.~\ref{fig:success} show. Both solved 15 layouts and neither solved 18. Of the 27 layouts that only one method solved, 26 went to CaP vision ($p < 0.001$). The difference in success is 42 percentage points, with a 95\% interval of 27 to 54 points by Newcombe's score method for paired proportions \cite{newcombe1998paired}.
+
+The gap does not depend on the two multi-part tasks. On T1 to T4 alone, CaP vision solved 35 of 40 layouts and Dream-1 solved 16 ($p < 0.001$). With 10 layouts per task, only T3 falls below the threshold of Section~\ref{sec:protocol} ($p = 0.0078$). T4 and T6 point the same way without reaching it.
+
+Dream-1 did best on T2, with 8 of 10 layouts, one of them in 13.5~s. The size of the multimeter alone does not explain this, because the orange fuse of T3 is almost as long (10.3 against 10.6~cm) and Dream-1 solved T3 once.
+
+The median time to success was 35~s for Dream-1 and 21~s for CaP vision, also on the 15 layouts that both solved. Dream-1 was faster in 7 of those 15 (Wilcoxon signed-rank test, $p = 0.17$), so we claim no difference in speed. Both times include some waiting: Dream-1 holds still for its first 1.6~s, and CaP vision folds its arms before it looks.
+
+Dream-1 needs a request to a hosted model every 0.8~s of motion. CaP vision needed 12 LLM requests in total, six for the programs evaluated and six for the set they replaced, plus a graphics card for the segmenter and the work of writing the functions.
+
+\section{Failure Analysis}
+\label{sec:failures}
+
+\subsection{Code as Policies}
+
+The log of a CaP trial records every call, its result and the object actually nearest to the returned position. We assigned each of the 19 failed layouts one cause (Table~\ref{tab:failures}), checked in this order: the program picked a part under another part's name, a part was not found, or the gripper closed on nothing.
+
+\begin{table}[tb]
+\caption{Causes of the 19 Failures of CaP Vision}
+\label{tab:failures}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Cause} & \textbf{T1} & \textbf{T2} & \textbf{T3} & \textbf{T4} & \textbf{T5} & \textbf{T6} & \textbf{All} \\
+\midrule
+Wrong name (another part matched) & 0 & 0 & 0 & 0 & 9 & 4 & 13 \\
+Missing part (nothing matched) & 3 & 0 & 0 & 1 & 0 & 0 & 4 \\
+Empty grasp & 0 & 0 & 1 & 0 & 0 & 1 & 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[tb]
+\caption{What Each Name First Led to in CaP Vision's Trials}
+\label{tab:names}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+\textbf{Name} & \textbf{Task} & \textbf{Names} & \textbf{Right} & \textbf{Wrong} & \textbf{None} \\
+\midrule
+9-volt battery & T1 & 10 & 7 & 0 & 3 \\
+multimeter & T2, T6 & 20 & 20 & 0 & 0 \\
+orange fuse & T3, T6 & 18 & 15 & 0 & 3 \\
+spark plug & T6 & 10 & 4 & 6 & 0 \\
+part (list) & T4 & 67 & 34 & 0 & 33 \\
+fuse (list) & T5 & 36 & 19 & 13 & 4 \\
+battery (list) & T5 & 38 & 14 & 19 & 5 \\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+\parbox{\columnwidth}{\footnotesize ``Right'' and ``Wrong'' say whether the part within 5~cm of the first position is one that the name can mean. ``None'' means no part there, or no position. The lists are the first that each trial asked for.}
+\end{table}
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\columnwidth]{sam_answers.pdf}
+\caption{SAM 3.1's top detection for each phrase on development layouts, with its score. Solid outlines are the masks that SAM returned, and dashed boxes are the parts' true positions in the simulator.}
+\label{fig:sam}
+\end{figure}
+
+\emph{Wrong names} account for 13 failures. Fig.~\ref{fig:sam}(a)--(c) shows such errors on development layouts. In all nine failures of T5, a battery went into the bin as a ``fuse'', and in five of them a fuse also went into the small box as a ``battery''. In T6, ``spark plug'' matched the orange fuse in 7 of 10 layouts, in six of them at the first answer. Three of those trials still succeeded: in two, a later call found the real spark plug, and in the third the plug was already in the bin and the mistaken pick brought in the fuse. The other four failed.
+
+In all 13 failures, \fn{is\_inside} accepted a wrong part at least once, because it relies on the perception that misled the grasp. In one trial of T6 the program ended by reporting success with the spark plug still on the table: asked about the ``spark plug'', the perception answered with the place where the arm had released the fuse. The other three of T6 stopped with an error: the orange fuse in the bin was not found.
+
+Table~\ref{tab:names} shows how names fared over the evaluated trials. The specific names mostly led to the right part, except ``spark plug''. The names of a kind did not: of the 38 names listed as batteries in T5, 19 led to a fuse and 14 to a battery.
+
+\emph{Missing parts} account for four failures. In three layouts of T1 the segmenter found no ``9-volt battery'' in any image, and the program stopped at its first call. In one layout of T4 the list of parts lacked the relay, the correct answer, and the program put the battery in the bin instead.
+
+\emph{Empty grasps} account for two failures, both on the orange fuse. The gripper closed on nothing three or four times, with the fuse located 1.3 to 2.2~cm from its true position. Such errors do not always cause failure: other grasps of the same fuse succeeded with errors of 2.2 to 2.7~cm.
+
+Correct names alone would not have fixed T5. In six of its nine failures the second battery was never found or was located 5 to 9~cm off. In seven, the gripper held a real battery and at least once failed to deliver it: in five the arm that held it could not reach the small box, and in two it dropped the battery on the way.
+
+\subsection{Dream-1}
+
+\begin{figure*}[tb]
+\centering
+\includegraphics[width=\textwidth]{t5_layout0.pdf}
+\caption{Layout 0 of T5, which neither method solved. Dream-1 puts the orange fuse, the white fuse and one battery in their containers in the first 100~s and never places the last battery. CaP vision mistakes a battery for a fuse and puts it in the bin (85~s), then mistakes the orange fuse for a battery and moves it to the small box (118~s). The frames are cropped from top-camera images of 320\by 176 pixels, the size that Dream-1 received. The white fuse is the gray part, and the batteries are the two small dark green ones.}
+\label{fig:t5}
+\end{figure*}
+
+Dream-1 does not report what it perceives, so we infer its failures from the scores and videos. This evidence is weaker than CaP's call log.
+
+\emph{Wrong parts} were in a container at the end of at least 16 failures: five of the six in T1, both in T2, two of seven in T4, one of ten in T5 and six of ten in T6. In one layout of T2 the multimeter was in the bin by 40~s, but so was the battery, and the score was 0.
+
+\emph{Grasping and carrying} failed in T3: in its nine failures the bin was empty at the end, and in at least eight the right gripper had moved the orange fuse. In layout 0 it lifted the fuse for about 2~s and dropped it. In at least five, a gripper also reached for the yellow or the green fuse.
+
+\emph{Stalling} occurred in the multi-part tasks. Six of the 20 trials of T5 and T6 earned partial credit. In layout 0 of T5 (Fig.~\ref{fig:t5}), Dream-1 had three of four parts in place by 100~s and placed nothing in the remaining 380~s, so a longer limit alone would probably not have helped.
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{What the Gap Means}
+
+The two methods did not have the same advantages. CaP vision sees the table at four times Dream-1's resolution in each direction, knows the camera poses, the table height and the robot's kinematics, and uses functions that we wrote and corrected for this scene. In Dream-1's top-camera image, a spark plug is about 3 pixels wide. For Dream-1 we changed only three settings. The 42 points mix all of these differences with the difference in method. Our runs cannot separate them, and they do not show which approach would do better in a scene new to both.
+
+The LLM writes little code: the retry and the final check that our prompt asks for, loops over names and T4's distances. In principle, a new instruction needs no new code from us as long as the functions cover it, but we didn't test one we hadn't seen while writing them. Most failures came from matching a name to an object. A model that looks at the image after each call could catch a wrong match that \fn{is\_inside} accepts. Such loops have improved success elsewhere \cite{ge2026urai,naouali2026vlcp}, but those studies do not isolate naming errors.
+
+\subsection{Limitations}
+
+\emph{Layouts.} As Section~\ref{sec:effort} states, failures on the evaluated seeds led to changes in the scene, in CaP's grasping and in Dream-1's settings. New seeds would give a cleaner estimate for both.
+
+\emph{Scene.} The scene suits CaP's grasp, which always comes from above. Our tests checked that, in every layout, an arm could reach each target and the open fingers fit around it. We made no such check for Dream-1. In its favor, the cameras follow its developer's station, and we set the time limits from its own times in the first round.
+
+\emph{Dream-1's input.} When we ran Dream-1, on November 23, 2026, its documented input size was 320\by 176 pixels \cite{dreamlabs2026client}. In mid-December, after our runs, that became at least 640\by 360 for the overhead image, because Dream-1 plans poorly from smaller ones \cite{dreamlabs2026docs}. Our results may understate its planning.
+
+\emph{Joint limits.} The simulator clips joint targets to the limits in the arm's model. Clipping changed at least one of Dream-1's targets in 63\% of the control steps (11\% in T3, 84\% in T5), mostly by 0.01 to 0.05~rad. More than 90\% of these targets were also outside the limits that the developer asks users to enforce \cite{dreamlabs2026docs}. In T1 to T4, 11 of the 16 solved trials had none, and 5 of the 24 trials with clipping were solved. This does not show that clipping causes failures, because it never began before 28~s and failed trials run longer.
+
+\emph{Rendered images.} Dream-1 sees simulated images here, and we do not know whether its training included any. Its results on a real station could differ in either direction.
+
+\emph{Sample.} We used one scene and one run per layout, although Dream-1's replies and the physics can vary between runs. The 10 layouts of a task are small shifts of one arrangement. The pooled test treats 60 layouts as independent, while the tasks share reset seeds, but the direction holds with coarser units: CaP vision led on nine of the ten seeds and tied on one (exact sign-flip test, $p = 0.004$), and led on all six tasks ($p = 0.03$). \fn{dream-1-beta} is a hosted beta whose weights may change, and one LLM and one segmenter stand for all of CaP.
+
+\section{Conclusion}
+
+On six simulated pick-and-place tasks, programs written in advance by an LLM over hand-built functions solved 41 of 60 layouts, and Dream-1, without fine-tuning, solved 16. In 13 of CaP's 19 failures, the image segmenter mistook one part for another. Dream-1 did well only on the multimeter of T2. It failed by adding wrong parts, losing its grasp, or stalling before the last part.
+
+Future work should give both methods the same images, at the size that Dream-1's documentation now asks for, and let a model check each name against the image during the trial. A hybrid could let a program decide what to move and leave the grasp to a model such as Dream-1.
+
+\section*{Acknowledgment}
+
+In line with the conference policy on AI-generated content, we disclose the following use of AI systems. Claude Opus 5.5 (Anthropic), run in Claude Code, wrote the code that draws Figs.~\ref{fig:tasks} to~\ref{fig:t5}, and compared the numbers with the trial logs and the cited statements with their sources. Claude Opus 5.5, Claude Sonnet 5.5 and Claude Fable 5.2 (Anthropic), run in Claude Code, helped to write the simulation tasks and the analysis code (Sections V and VI). Claude Opus 5.5 also wrote the robot programs evaluated in Section~V, including the code shown in Fig.~\ref{fig:pipelines}. Grammarly was used to correct the grammar of the authors' report.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
