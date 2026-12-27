@@ -111,6 +111,8 @@ The trial logs are not in the repository, so `analysis.sh`, `report_assets.py`, 
 
 ## Credits and licences
 
+The code is under the [MIT licence](LICENSE): `src/`, `scripts/`, `tasks/`, `tests/` and the Python files in `paper/`. Some parts have other terms:
+
 - The props in `src/phd_cap/assets/simready/` are NVIDIA's [SimReady assets](https://huggingface.co/datasets/nvidia/simready-assets), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-- The station, its cameras and the scoring contract come from [yam-isaac-lab-arena](https://github.com/kairosiann/yam-isaac-lab-arena). `src/phd_cap/harness/mujoco/embodiment.py` follows its `inspect_embodiment.py`.
+- The station, its cameras and the scoring contract come from [yam-isaac-lab-arena](https://github.com/kairosiann/yam-isaac-lab-arena). `src/phd_cap/harness/mujoco/embodiment.py` follows its `inspect_embodiment.py`, and some lines are the same. That repository has no licence yet, so ours covers only our part of the file.
 - The page is built on the [Academic Project Page Template](https://github.com/eliahuhorwitz/Academic-project-page-template), adopted from the [Nerfies](https://nerfies.github.io) page. The page's code is under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The paper, its text, the images and the videos are not.
